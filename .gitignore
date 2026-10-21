@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Audios de test et resultats : trop lourds pour Git
+# (la personne DVC/CI decidera plus tard si on les versionne avec DVC)
+data/*
+!data/README.md
+outputs/*
+!outputs/.gitkeep
+
+# Modeles Whisper telecharges localement
+*.pt

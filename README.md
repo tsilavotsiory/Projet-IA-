@@ -1,1 +1,116 @@
-# Projet-IA-
+# Projet IA — Transcripteur audio en texte (Whisper)
+
+Outil qui prend un fichier audio (`.mp3`, `.wav`, `.m4a`, …) et génère
+automatiquement le **fichier sous-titre `.srt`** correspondant,
+avec le modèle open-source **Whisper d'OpenAI**.
+
+## Répartition de l'équipe (6 personnes = 6 étapes du pipeline)
+
+| # | Étape | Tâche | Statut |
+|---|---|---|---|
+| **1** | **Modèle / « Entraînement »** | **Cœur Whisper : audio → `.srt`, test en local** | ✅ **Démarré ici (Personne 1)** |
+| 2 | Code | API FastAPI qui appelle `src/transcribe.py` (upload d'un audio) | ⬜ TODO — Personne 2 |
+| 3 | CI/CD | GitHub Actions : lancer les tests à chaque push | ⬜ TODO — Personne 3 |
+| 4 | Build | `Dockerfile` (+ `docker-compose.yml` si besoin) | ⬜ TODO — Personne 4 |
+| 5 | Deploy | Mise en ligne pour les utilisateurs | ⬜ TODO — Personne 5 |
+| 6 | Monitor | Evidently / logs : durée des audios, langue, erreurs, data drift | ⬜ TODO — Personne 6 |
+
+> Remarque : Whisper est déjà entraîné par OpenAI. L'étape 1 consiste donc à
+> charger le modèle pré-entraîné et à prouver la transcription de bout en bout,
+> pas à entraîner un modèle avec scikit-learn. DVC/MLflow de la photo pourront
+> servir plus tard (versionner les audios de test / enregistrer les essais de modèles)
+> si l'équipe ou l'enseignant l'exige — ce n'est pas nécessaire pour démarrer.
+
+---
+
+## 👉 TA PART (Personne 1) : démarrer en 5 commandes
+
+> 🖥️ **Tu utilises VS Code ? Suis plutôt [GUIDE_VSCODE.md](GUIDE_VSCODE.md)** :
+> le même démarrage, expliqué clic par clic.
+
+### Prérequis (une seule fois, sur ta machine)
+
+1. **Python 3.9+**
+2. **ffmpeg** (obligatoire pour Whisper, ce n'est pas un paquet pip) :
+   - Ubuntu/Debian : `sudo apt install ffmpeg`
+   - macOS : `brew install ffmpeg`
+   - Windows : `winget install ffmpeg` (puis rouvrir le terminal)
+   - Vérifier : `ffmpeg -version`
+
+### Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt  # long la 1re fois (PyTorch est gros), c'est normal
+```
+
+### Test rapide sans modèle (vérifie déjà ton code)
+
+```bash
+python -m unittest discover -s tests -v
+python -m src.transcribe --help
+```
+
+### Vraie transcription
+
+Mets un petit audio de test dans `data/` (voir `data/README.md`), puis :
+
+```bash
+# 1er essai : modèle "tiny" = rapide, juste pour vérifier que tout marche
+python -m src.transcribe data/test.mp3 --model tiny --language fr
+
+# Quand ça marche : modèle "base" (ou "small") = meilleur texte, plus lent
+python -m src.transcribe data/test.mp3 --model base --language fr
+```
+
+Résultat dans `outputs/` :
+
+- `test.srt` ← **le livrable demandé** (ouvrable avec VLC : *Sous-titres → Ajouter un fichier de sous-titres*)
+- `test.txt` ← le même texte, sans les temps
+
+Exemple de contenu `.srt` obtenu :
+
+```srt
+1
+00:00:00,000 --> 00:00:02,500
+Bonjour tout le monde
+
+2
+00:00:02,500 --> 00:00:04,000
+Bienvenue dans le projet
+```
+
+### ✅ Tu as fini ta part quand…
+
+- [ ] `python -m unittest discover -s tests -v` passe
+- [ ] un vrai audio produit un `.srt` correct dans `outputs/`
+- [ ] tu as **commit + push** ce code, et prévenu l'équipe
+
+La Personne 2 pourra alors brancher FastAPI sur la fonction
+`transcribe_audio()` de `src/transcribe.py` **sans modifier ton code**.
+
+### Problème fréquent
+
+| Erreur | Cause probable |
+|---|---|
+| `FileNotFoundError: ffmpeg` / `No such file or directory` | ffmpeg non installé (voir Prérequis) |
+| Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
+| Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
+| Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
+
+## Structure du projet
+
+```text
+.
+├── src/
+│   ├── transcribe.py   # Personne 1 : charge Whisper, transcrit un audio
+│   └── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
+├── tests/
+│   └── test_subtitles.py
+├── data/               # audios de test locaux (ignorés par Git)
+├── outputs/            # .srt / .txt générés (ignorés par Git)
+└── requirements.txt
+# À créer par les autres : api FastAPI (P2), .github/workflows (P3),
+# Dockerfile (P4), déploiement (P5), monitoring/ (P6)
+```
