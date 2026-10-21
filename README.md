@@ -109,6 +109,19 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
+## 🚑 Installation automatique (Windows)
+
+Le plus simple : **double-clique sur `demarrer.bat`** (ou lance
+`powershell -ExecutionPolicy Bypass -File demarrer.ps1`). Le script se replace
+tout seul à la racine du projet, crée le `.venv`, installe `requirements.txt`,
+vérifie `ffmpeg` et lance les tests.
+
+> ⚠️ `pip install -r requirements.txt` ne fonctionne que si le terminal est
+> **dans le dossier du projet**. Sinon :
+> `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'`.
+> Solution : `cd` vers le dossier qui contient ce fichier, ou donne le chemin
+> complet : `pip install -r "D:\chemin\Projet-IA-\requirements.txt"`.
+
 ## Structure du projet
 
 ```text
@@ -121,6 +134,8 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 │   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
+├── demarrer.bat        # Windows : double-clic = install + tests
+├── demarrer.ps1        # le script appelé par demarrer.bat
 └── requirements.txt
 # À créer par les autres : api FastAPI (P2), .github/workflows (P3),
 # Dockerfile (P4), déploiement (P5), monitoring/ (P6)

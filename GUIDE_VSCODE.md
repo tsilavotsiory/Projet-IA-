@@ -7,6 +7,42 @@
 
 ---
 
+## 🚑 Solution express — le script qui fait tout
+
+Si tu es pressé (ou si `pip install -r requirements.txt` te renvoie
+`Could not open requirements file: … 'requirements.txt'`) :
+
+1. Dans l'explorateur VS Code, clic droit sur **`demarrer.bat`** → *Copier le chemin*,
+   ou ouvre un terminal **PowerShell** et lance :
+
+   ```powershell
+   & "D:\Projet IA\Projet-IA-\demarrer.bat"
+   ```
+
+2. Ou, plus simple encore : **double-clique sur `demarrer.bat`** dans l'explorateur
+   de fichiers Windows.
+
+Ce script se replace **tout seul** dans le bon dossier (`$PSScriptRoot`), crée le
+`.venv`, installe `requirements.txt`, puis lance les tests. Il fonctionne donc
+**quel que soit le dossier** depuis lequel tu le lances — c'est justement ce qui
+casse la commande `pip` quand le terminal est au mauvais endroit.
+
+> 📌 Pourquoi `pip install -r requirements.txt` échoue chez toi : `requirements.txt`
+> est dans `D:\Projet IA\Projet-IA-\`, mais le terminal est ouvert dans
+> `D:\Projet IA\`. `pip` cherche le fichier **dans le dossier courant**, pas dans
+> les sous-dossiers. Deux solutions au choix :
+>
+> ```powershell
+> # A) se déplacer d'abord (le plus propre)
+> cd "D:\Projet IA\Projet-IA-"
+> pip install -r requirements.txt
+>
+> # B) donner le chemin complet, sans bouger
+> pip install -r "D:\Projet IA\Projet-IA-\requirements.txt"
+> ```
+
+---
+
 ## Étape 0 — À installer une seule fois sur ton PC
 
 1. **VS Code** : https://code.visualstudio.com
@@ -61,6 +97,13 @@ c'est que tu n'as pas ouvert le bon dossier : refais cette étape.
 **La racine du projet**, c'est le dossier qui contient `requirements.txt`, `src/`,
 `tests/`, `data/`, `outputs/` — en général un dossier nommé `Projet-IA-`
 (par exemple `D:\Projet IA\Projet-IA-`).
+
+🔎 **Test visuel en 1 seconde** : dans l'explorateur à gauche, tu dois voir
+`src`, `tests`, `data`, `outputs` **directement**, sans ouvrir de sous-dossier.
+Si tu dois déplier un dossier `Projet-IA-` pour les voir, c'est que VS Code a
+ouvert le **dossier parent** : chaque nouveau terminal s'ouvre alors dans le
+parent, et toutes les commandes échouent. Correction définitive :
+**Fichier → Ouvrir le dossier… → choisis `Projet-IA-`** (pas `Projet IA`).
 
 👉 **Regarde toujours le début de la ligne du terminal avant de taper une commande.**
 Il doit se terminer par `Projet-IA>` :
