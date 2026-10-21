@@ -25,6 +25,9 @@ avec le modèle open-source **Whisper d'OpenAI**.
 
 ## 👉 TA PART (Personne 1) : démarrer en 5 commandes
 
+> 🖥️ **Tu utilises VS Code ? Suis plutôt [GUIDE_VSCODE.md](GUIDE_VSCODE.md)** :
+> le même démarrage, expliqué clic par clic.
+
 ### Prérequis (une seule fois, sur ta machine)
 
 1. **Python 3.9+**
