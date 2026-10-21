@@ -7,25 +7,21 @@
 
 ---
 
-## 🚑 Solution express — le script qui fait tout
+## 🚑 Solution express — les scripts qui font tout (aucun `cd` à faire)
 
-Si tu es pressé (ou si `pip install -r requirements.txt` te renvoie
-`Could not open requirements file: … 'requirements.txt'`) :
+Le dossier du terminal est la cause n°1 de TOUTES les erreurs de ce guide.
+Ces quatre fichiers, à la racine du projet, s'en occupent pour toi :
+tu les **double-cliques**, ils se replacent tout seuls au bon endroit.
 
-1. Dans l'explorateur VS Code, clic droit sur **`demarrer.bat`** → *Copier le chemin*,
-   ou ouvre un terminal **PowerShell** et lance :
+| Fichier | Ce qu'il fait |
+|---|---|
+| **`demarrer.bat`** | installe tout : `.venv` + `pip install -r requirements.txt` + tests (1re fois, long) |
+| **`verifier.bat`** | vérifie l'installation : version de Python, 6 tests, aide, `ffmpeg` (10 s) |
+| **`transcrire.bat`** | transcrit un audio de `data\` en `.srt` (glisse-dépose ton fichier dessus !) |
+| **`diagnostic.bat`** | écrit `diagnostic.txt` avec tous les infos utiles si ça bloque |
 
-   ```powershell
-   & "D:\Projet IA\Projet-IA-\demarrer.bat"
-   ```
-
-2. Ou, plus simple encore : **double-clique sur `demarrer.bat`** dans l'explorateur
-   de fichiers Windows.
-
-Ce script se replace **tout seul** dans le bon dossier (`$PSScriptRoot`), crée le
-`.venv`, installe `requirements.txt`, puis lance les tests. Il fonctionne donc
-**quel que soit le dossier** depuis lequel tu le lances — c'est justement ce qui
-casse la commande `pip` quand le terminal est au mauvais endroit.
+Exemple : tu enregistres `test.mp3` → tu le **glisses sur `transcrire.bat`** →
+le `.srt` apparaît dans `outputs\`. Pas de commande, pas de dossier à gérer.
 
 > 📌 Pourquoi `pip install -r requirements.txt` échoue chez toi : `requirements.txt`
 > est dans `D:\Projet IA\Projet-IA-\`, mais le terminal est ouvert dans
@@ -122,6 +118,17 @@ dir                   # tu dois voir : src  tests  data  outputs  requirements.t
 cd ..                 # remonter d'un dossier (si tu es dans src/)
 cd "D:\Projet IA\Projet-IA-"   # ou aller directement à la racine
 ```
+
+### 🎯 Le raccourci qui règle tous les cas
+
+Si ton prompt affiche `...\Projet-IA-\src>`, tape **une seule chose** :
+
+```powershell
+cd ..
+```
+
+Le prompt doit alors devenir `(.venv) PS D:\Projet IA\Projet-IA->`, et les commandes
+`pip`, `unittest` et `python -m src.transcribe` fonctionnent immédiatement.
 
 Presque **toutes** les erreurs « fichier introuvable » viennent de là :
 

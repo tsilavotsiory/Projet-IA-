@@ -109,12 +109,18 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
-## 🚑 Installation automatique (Windows)
+## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
-Le plus simple : **double-clique sur `demarrer.bat`** (ou lance
-`powershell -ExecutionPolicy Bypass -File demarrer.ps1`). Le script se replace
-tout seul à la racine du projet, crée le `.venv`, installe `requirements.txt`,
-vérifie `ffmpeg` et lance les tests.
+| Fichier | Rôle |
+|---|---|
+| **`demarrer.bat`** | `.venv` + `pip install -r requirements.txt` + tests |
+| **`verifier.bat`** | vérifie Python, les 6 tests, l'aide et `ffmpeg` |
+| **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
+| **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
+
+Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
+tu les lances n'a aucune importance (c'est justement ce qui casse `pip` quand le
+terminal est au mauvais endroit).
 
 > ⚠️ `pip install -r requirements.txt` ne fonctionne que si le terminal est
 > **dans le dossier du projet**. Sinon :
@@ -135,7 +141,10 @@ vérifie `ffmpeg` et lance les tests.
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
 ├── demarrer.bat        # Windows : double-clic = install + tests
-├── demarrer.ps1        # le script appelé par demarrer.bat
+├── verifier.bat        # Windows : double-clic = verification rapide
+├── transcrire.bat      # Windows : glisser un audio dessus -> .srt
+├── diagnostic.bat      # Windows : rapport de depannage
+├── *.ps1               # scripts appeles par les .bat
 └── requirements.txt
 # À créer par les autres : api FastAPI (P2), .github/workflows (P3),
 # Dockerfile (P4), déploiement (P5), monitoring/ (P6)
