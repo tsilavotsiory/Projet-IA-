@@ -37,6 +37,11 @@ avec le modèle open-source **Whisper d'OpenAI**.
    - Windows : `winget install ffmpeg` (puis rouvrir le terminal)
    - Vérifier : `ffmpeg -version`
 
+> ⚠️ **Toutes les commandes ci-dessous se lancent depuis la racine du projet**
+> (le dossier qui contient `requirements.txt`, `src/`, `tests/`). Si ton terminal
+> affiche `.../src>`, remonte avec `cd ..`. C'est la cause n°1 des erreurs
+> « fichier introuvable » / « module not found ».
+
 ### Installation
 
 ```bash
@@ -51,6 +56,8 @@ pip install -r requirements.txt  # long la 1re fois (PyTorch est gros), c'est no
 python -m unittest discover -s tests -v
 python -m src.transcribe --help
 ```
+
+*(la forme courte `python src/transcribe.py --help` fonctionne aussi)*
 
 ### Vraie transcription
 
@@ -94,6 +101,9 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 
 | Erreur | Cause probable |
 |---|---|
+| `ERROR: Could not open requirements file … 'requirements.txt'` | Commande lancée depuis `src/` : `cd ..` puis relance |
+| `ImportError: Start directory is not importable: 'tests'` | Idem : lancer les tests depuis la racine du projet |
+| `ModuleNotFoundError: No module named 'src'` | Idem : `python -m src.transcribe …` se lance depuis la racine |
 | `FileNotFoundError: ffmpeg` / `No such file or directory` | ffmpeg non installé (voir Prérequis) |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
@@ -107,7 +117,8 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 │   ├── transcribe.py   # Personne 1 : charge Whisper, transcrit un audio
 │   └── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
 ├── tests/
-│   └── test_subtitles.py
+│   ├── test_subtitles.py     # conversion des segments en .srt
+│   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
 └── requirements.txt

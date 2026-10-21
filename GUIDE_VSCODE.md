@@ -56,10 +56,45 @@ c'est que tu n'as pas ouvert le bon dossier : refais cette étape.
 
 ---
 
+## ⚠️ Règle d'or — toutes les commandes partent de la racine du projet
+
+**La racine du projet**, c'est le dossier qui contient `requirements.txt`, `src/`,
+`tests/`, `data/`, `outputs/` — en général un dossier nommé `Projet-IA-`
+(par exemple `D:\Projet IA\Projet-IA-`).
+
+👉 **Regarde toujours le début de la ligne du terminal avant de taper une commande.**
+Il doit se terminer par `Projet-IA>` :
+
+```text
+(.venv) PS D:\Projet IA\Projet-IA>     ✅ BON : on est à la racine
+(.venv) PS D:\Projet IA\Projet-IA-\src> ❌ MAUVAIS : on est dans src/
+(.venv) PS D:\Projet IA>                ❌ MAUVAIS : on est un dossier trop haut
+```
+
+Pour vérifier / se remettre au bon endroit :
+
+```powershell
+Get-Location          # affiche le dossier courant
+dir                   # tu dois voir : src  tests  data  outputs  requirements.txt
+cd ..                 # remonter d'un dossier (si tu es dans src/)
+cd "D:\Projet IA\Projet-IA-"   # ou aller directement à la racine
+```
+
+Presque **toutes** les erreurs « fichier introuvable » viennent de là :
+
+| Commande | Lancée depuis `src/` → erreur | Où il faut la lancer |
+|---|---|---|
+| `pip install -r requirements.txt` | `Could not open requirements file … 'requirements.txt'` | racine |
+| `python -m unittest discover -s tests -v` | `ImportError: Start directory is not importable: 'tests'` | racine |
+| `python -m src.transcribe …` | `No module named 'src'` | racine |
+
+---
+
 ## Étape 2 — Ouvrir le terminal de VS Code et tout préparer
 
 Ouvre le terminal : menu **Terminal → Nouveau terminal** (ou `` Ctrl + ` ``).
-Copie-colle ces commandes **une par une** :
+Vérifie d'abord que tu es bien à la **racine** (voir « Règle d'or » ci-dessus) :
+la ligne doit finir par `Projet-IA>`. Puis copie-colle ces commandes **une par une** :
 
 ```powershell
 python --version        # doit afficher Python 3.x
@@ -70,6 +105,10 @@ pip install -r requirements.txt
 ```
 
 - Après `activate`, tu dois voir `(.venv)` au début de la ligne : c'est bon signe.
+- 💡 Le dossier `.venv` doit être **dans** `Projet-IA-` (au même niveau que `requirements.txt`).
+  Si tu l'as créé un dossier plus haut (dans `D:\Projet IA`), le plus simple est de le
+  supprimer et de refaire `python -m venv .venv` depuis la racine du projet.
+  Sinon, l'activation se fait avec `..\.venv\Scripts\Activate.ps1`.
 - `pip install` est **long la première fois** (PyTorch est gros, plusieurs centaines de Mo).
   Laisse finir, ne ferme pas VS Code.
 - Si `activate` affiche une erreur rouge sur les « scripts désactivés » (Windows) :
@@ -89,6 +128,7 @@ Ensuite, dis à VS Code d'utiliser cet environnement :
 
 ## Étape 3 — Test rapide (sans audio, 10 secondes)
 
+⚠️ Toujours depuis la **racine** du projet (`...\Projet-IA>`), **pas** depuis `src/`.
 Dans le même terminal :
 
 ```powershell
@@ -152,9 +192,14 @@ Si tu modifies du code (.py, README…) :
 | Ce que tu vois | Solution |
 |---|---|
 | `git: ':' is not a git command` | Tu as tapé `git : clone …` dans le terminal : la bonne commande est `git clone …` **sans les deux-points** (Étape 1) |
+| `ERROR: Could not open requirements file: … 'requirements.txt'` | Tu es dans `src/` (ou ailleurs). Fais `cd ..` jusqu'à ce que la ligne finisse par `Projet-IA>` (Règle d'or) |
+| `ImportError: Start directory is not importable: 'tests'` | Même cause : `unittest` est lancé depuis `src/`, où le dossier `tests/` n'existe pas. `cd ..` puis relance |
+| `ModuleNotFoundError: No module named 'src'` | Même cause : la commande `python -m src.transcribe …` se lance depuis la racine, pas depuis `src/` |
+| `FFmpeg is not installed` / `ffmpeg introuvable` | ffmpeg pas installé ou terminal pas rouvert après `winget install ffmpeg` (Étape 0) |
 | `'python' n'est pas reconnu…` | Python pas dans le PATH : réinstalle-le en cochant « Add Python to PATH », ou essaie la commande `py` au lieu de `python` |
 | `FileNotFoundError` / `ffmpeg` introuvable | ffmpeg pas installé (Étape 0), puis **redémarre VS Code** |
 | Erreur rouge « scripts désactivés » à l'activation | Commande `Set-ExecutionPolicy…` de l'Étape 2 |
+| `.\.venv\Scripts\Activate.ps1` « n'est pas reconnu » | Le `.venv` n'est pas dans le projet (créé un dossier trop haut) : recrée-le depuis la racine avec `python -m venv .venv` |
 | `No module named whisper` | Tu as oublié `.\.venv\Scripts\Activate.ps1` ou `pip install -r requirements.txt` |
 | Transcription très lente | Normal sur CPU : reste en `--model tiny` / `base` avec un audio court |
 | Texte en mauvaise langue / faux | Ajoute `--language fr` et passe à `--model small` |
