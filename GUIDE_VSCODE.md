@@ -25,24 +25,34 @@
 
 ---
 
-## Étape 1 — Récupérer le projet depuis GitHub
+## Étape 1 — Récupérer le projet depuis GitHub (méthode terminal)
 
-Dans VS Code :
+Ouvre le terminal de VS Code (**Terminal → Nouveau terminal**) et tape
+**exactement** cette ligne — ⚠️ **sans les deux-points `:`** — puis Entrée :
 
-1. `Ctrl + Shift + P` → tape **`Git: Clone`** → Entrée.
-2. Colle cette adresse, puis Entrée :
-   ```
-   https://github.com/tsilavotsiory/Projet-IA-.git
-   ```
-3. Choisis un dossier (ex. `Documents`) → quand VS Code propose
-   **« Open »** (ouvrir le dossier cloné), clique dessus.
-4. Si VS Code demande *« Do you trust the authors? »* → **Yes, I trust the authors**.
+```powershell
+git clone https://github.com/tsilavotsiory/Projet-IA-.git
+```
+
+Attends la fin du téléchargement. Git a créé un **sous-dossier `Projet-IA-`**.
+
+Ensuite, ouvre CE dossier dans VS Code (étape indispensable) :
+
+1. Menu **Fichier → Ouvrir le dossier…**
+2. Sélectionne le dossier **`Projet-IA-`** qui vient d'être créé → *Sélectionner le dossier*.
+3. Si VS Code demande si tu fais confiance aux auteurs → **Oui, je fais confiance aux auteurs**.
 
 ✅ Dans l'explorateur à gauche, tu dois voir : `src/`, `tests/`, `data/`, `outputs/`,
 `requirements.txt`, `README.md`, `GUIDE_VSCODE.md`.
 
-> Alternative terminal : `git clone https://github.com/tsilavotsiory/Projet-IA-.git`
-> puis *Fichier → Ouvrir le dossier…*
+✅ Et dans le terminal (rouvre-le avec **Terminal → Nouveau terminal**), la ligne
+doit se terminer par **`Projet-IA->`** — si elle se termine par un autre dossier,
+c'est que tu n'as pas ouvert le bon dossier : refais cette étape.
+
+> ❌ Erreur `git: ':' is not a git command` ? C'est que tu as tapé `git : clone …`.
+> Dans le terminal on écrit `git clone …` (sans `:`). Le texte « Git: Clone » avec
+> deux-points, c'est le nom d'une commande du menu `Ctrl+Shift+P`, **pas** une
+> commande de terminal. Ne mélange pas les deux.
 
 ---
 
@@ -55,7 +65,7 @@ Copie-colle ces commandes **une par une** :
 python --version        # doit afficher Python 3.x
 ffmpeg -version         # doit afficher la version de ffmpeg
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
@@ -66,14 +76,14 @@ pip install -r requirements.txt
   ```powershell
   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
   ```
-  (réponds `O` ou `Y`), puis relance `.venv\Scripts\activate`.
+  (réponds `O` ou `Y`), puis relance `.\.venv\Scripts\Activate.ps1`.
 - *(Mac/Linux : l'activation se fait avec `source .venv/bin/activate`)*
 
 Ensuite, dis à VS Code d'utiliser cet environnement :
 `Ctrl + Shift + P` → **`Python: Select Interpreter`** → choisis celui qui contient **`.venv`**.
 
 > 🔁 Les jours suivants, tu n'auras qu'à rouvrir le terminal et relancer
-> `.venv\Scripts\activate`. L'installation, c'est une seule fois.
+> `.\.venv\Scripts\Activate.ps1`. L'installation, c'est une seule fois.
 
 ---
 
@@ -141,10 +151,11 @@ Si tu modifies du code (.py, README…) :
 
 | Ce que tu vois | Solution |
 |---|---|
+| `git: ':' is not a git command` | Tu as tapé `git : clone …` dans le terminal : la bonne commande est `git clone …` **sans les deux-points** (Étape 1) |
 | `'python' n'est pas reconnu…` | Python pas dans le PATH : réinstalle-le en cochant « Add Python to PATH », ou essaie la commande `py` au lieu de `python` |
 | `FileNotFoundError` / `ffmpeg` introuvable | ffmpeg pas installé (Étape 0), puis **redémarre VS Code** |
 | Erreur rouge « scripts désactivés » à l'activation | Commande `Set-ExecutionPolicy…` de l'Étape 2 |
-| `No module named whisper` | Tu as oublié `.venv\Scripts\activate` ou `pip install -r requirements.txt` |
+| `No module named whisper` | Tu as oublié `.\.venv\Scripts\Activate.ps1` ou `pip install -r requirements.txt` |
 | Transcription très lente | Normal sur CPU : reste en `--model tiny` / `base` avec un audio court |
 | Texte en mauvaise langue / faux | Ajoute `--language fr` et passe à `--model small` |
 
