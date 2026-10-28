@@ -109,6 +109,67 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
+## 🌍 Tester plusieurs langues (dont le malagasy)
+
+### Voir les langues comprises par Whisper
+
+```bash
+python -m src.transcribe --list-languages
+```
+
+100 entrées `code=nom` (`mg=malagasy`, `fr=french`, `en=english`, `sw=swahili`, ...).
+
+### Choisir la langue
+
+`--language` accepte **le code ou le nom**, en majuscules ou non :
+
+```bash
+python -m src.transcribe data/test.mp3 --language mg        # malagasy
+python -m src.transcribe data/test.mp3 --language malagasy   # pareil
+python -m src.transcribe data/test.mp3 --language mlg        # code ISO 639-3, pareil
+python -m src.transcribe data/test.mp3                       # sans --language : detection auto
+```
+
+Une langue inconnue est refusée **avant** de télécharger le modèle, avec des
+suggestions. Les langues très peu dotées (malagasy, maori, lingala, tibétain...)
+affichent un avertissement de qualité.
+
+### Tester tous tes audios d'un coup
+
+1. Nomme chaque fichier avec le code de sa langue devant :
+   `data\mg_test.mp3`, `data\fr_test.mp3`, `data\en_test.mp3`, `data\sw_test.mp3`...
+   *(un fichier sans préfixe reconnu est transcrit en détection automatique)*
+2. Double-clique sur **`tester_langues.bat`** (ou `.	ester_langues.ps1 -Model small`).
+3. Le rapport arrive dans **`outputs\rapport_langues.txt`** :
+
+```text
+FICHIER                ATTENDU    DETECTE      DEBUT DU TEXTE
+----------------------------------------------------------------------------
+mg_test.mp3            mg         sw           ...
+fr_test.mp3            fr         fr           Bonjour tout le monde...
+```
+
+Colonne **DETECTE** = ce que Whisper reconnaît tout seul : c'est l'info la plus
+utile pour savoir si ta langue est bien prise en charge.
+
+### ⚠️ Cas du malagasy : supporté, mais peu fiable
+
+Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
+`whisper/tokenizer.py`), mais avec très peu de données d'entraînement : attends-toi
+à un texte approximatif, même avec `--model large`. Pistes pour un vrai résultat
+(à faire à l'étape 2/3 du projet, pas à l'étape 1) :
+
+| Solution | Remarque |
+|---|---|
+| `Sunbird/asr-whisper-51-african-languages` | Whisper fine-tuné sur 51 langues africaines, malagasy WER ≈ 13,7 % (93,5 h d'entraînement) — via `faster-whisper` |
+| `facebook/mms-1b-all` avec `target_lang="mlg"` | Meta MMS, adaptateur malagasy dédié (1 162 langues) — via `transformers` |
+| `Flo976/w2v-bert-malagasy` | w2v-BERT 2.0 spécialisé malagasy, ≈ 13,4 % WER sur phrases courtes |
+| Fine-tuning Whisper sur tes propres audios | le plus juste pour ton accent/domaine, mais demande des données annotées |
+
+> Méthode de travail conseillée pour comparer : transcris le **même** audio
+> malagasy avec `--model tiny`, puis `base`, puis `small`, et compare les trois
+> `.txt` dans `outputs/`. C'est la preuve expérimentale demandée à l'étape 1.
+
 ## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
 > 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
@@ -122,6 +183,7 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | **`verifier.bat`** | vérifie Python, les 6 tests, l'aide et `ffmpeg` |
 | **`creer_audio_test.bat`** | fabrique `data\test.mp3` avec la voix de Windows (pas besoin de micro) |
 | **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
+| **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
 Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
@@ -140,9 +202,11 @@ terminal est au mauvais endroit).
 .
 ├── src/
 │   ├── transcribe.py   # Personne 1 : charge Whisper, transcrit un audio
-│   └── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
+│   ├── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
+│   └── languages.py    # Personne 1 : les 100 langues de Whisper (+ alias, validation)
 ├── tests/
 │   ├── test_subtitles.py     # conversion des segments en .srt
+│   ├── test_languages.py     # codes/noms de langues (mg, mlg, malagasy...)
 │   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)

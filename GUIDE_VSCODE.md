@@ -19,6 +19,7 @@ tu les **double-cliques**, ils se replacent tout seuls au bon endroit.
 | **`verifier.bat`** | vérifie l'installation : version de Python, 6 tests, aide, `ffmpeg` (10 s) |
 | **`creer_audio_test.bat`** | **pas d'audio sous la main ?** il fabrique `data\test.mp3` avec la voix de Windows |
 | **`transcrire.bat`** | transcrit un audio de `data\` en `.srt` (glisse-dépose ton fichier dessus !) |
+| **`tester_langues.bat`** | transcrit **tous** les audios de `data\` et compare les langues détectées |
 | **`diagnostic.bat`** | écrit `diagnostic.txt` avec tous les infos utiles si ça bloque |
 
 Exemple : tu enregistres `test.mp3` → tu le **glisses sur `transcrire.bat`** →
@@ -223,6 +224,27 @@ python -m src.transcribe data/test.mp3 --model tiny --language fr
 
 Pour le vérifier « pour de vrai » : ouvre la vidéo/l'audio dans **VLC** →
 menu *Sous-titres → Ajouter un fichier de sous-titres* → choisis `outputs/test.srt`.
+
+---
+
+## Étape 5 bis — Tester d'autres langues (malagasy, anglais, ...)
+
+1. Voir les langues disponibles :
+   ```powershell
+   python -m src.transcribe --list-languages
+   ```
+2. Transcrire en malagasy :
+   ```powershell
+   python -m src.transcribe data/test.mp3 --model tiny --language mg
+   ```
+   (`mg`, `mlg` et `malagasy` sont équivalents ; sans `--language`, Whisper détecte tout seul)
+3. Pour comparer plusieurs audios/langues d'un coup : nomme les fichiers
+   `mg_test.mp3`, `fr_test.mp3`, `en_test.mp3` dans `data\`, puis double-clique sur
+   **`tester_langues.bat`** → rapport dans `outputs\rapport_langues.txt`.
+
+> ⚠️ Le malagasy est **dans** la liste de Whisper mais avec très peu de données :
+> le texte sera approximatif. Détails et alternatives (modèles spécialisés) dans
+> le README, section « Tester plusieurs langues ».
 
 ---
 

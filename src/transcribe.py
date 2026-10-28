@@ -27,9 +27,31 @@ DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs"
 if __package__ in (None, ""):
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.languages import (  # noqa: E402
+    LANGUAGES,
+    format_languages,
+    language_name,
+    normalize_language,
+    suggestions,
+)
 from src.subtitles import write_srt, write_txt  # noqa: E402
 
 SUPPORTED_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac", ".mp4", ".webm"}
+
+# Langues pour lesquelles Whisper a tres peu de donnees d'entrainement :
+# la transcription sera souvent approximative, meme avec un gros modele.
+LOW_RESOURCE_WARNING = {
+    "mg": "malagasy",
+    "mi": "maori",
+    "haw": "hawaien",
+    "ln": "lingala",
+    "bo": "tibetain",
+    "sa": "sanskrit",
+    "nn": "nynorsk",
+    "oc": "occitan",
+    "yi": "yiddish",
+    "ba": "bachkir",
+}
 
 
 def _check_ffmpeg() -> None:
@@ -89,7 +111,11 @@ def transcribe_audio(
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Transcrire un audio en sous-titres .srt avec Whisper")
-    parser.add_argument("audio", help="Fichier audio (.mp3, .wav, .m4a, .ogg, .flac, ...)")
+    parser.add_argument(
+        "audio",
+        nargs="?",
+        help="Fichier audio (.mp3, .wav, .m4a, .ogg, .flac, ...)",
+    )
     parser.add_argument(
         "--model",
         default="base",
@@ -99,10 +125,44 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--language",
         default=None,
-        help="Code langue, ex: fr, en, MG... Laisser vide = detection automatique",
+        help="Langue : code (fr, en, mg) ou nom (malagasy, french). Vide = detection automatique",
     )
     parser.add_argument("--output-dir", default=None, help="Dossier de sortie (defaut: outputs/ a la racine du projet)")
+    parser.add_argument(
+        "--list-languages",
+        action="store_true",
+        help="Affiche les 99 langues comprises par Whisper, puis quitte",
+    )
     args = parser.parse_args(argv)
+
+    if args.list_languages:
+        print(f"Whisper comprend {len(LANGUAGES)} langues (code=nom) :")
+        print(format_languages())
+        return 0
+
+    if not args.audio:
+        parser.error("il manque le fichier audio (ex: data/test.mp3)")
+
+    # La langue est verifiee AVANT de charger le modele : erreur immediate,
+    # sans attendre le telechargement de plusieurs centaines de Mo.
+    language = None
+    if args.language:
+        language = normalize_language(args.language)
+        if language is None:
+            print(f"Erreur : langue inconnue -> {args.language!r}", file=sys.stderr)
+            proches = suggestions(args.language)
+            if proches:
+                print(f"Langues proches   : {', '.join(proches)}", file=sys.stderr)
+            print("Liste complete    : python -m src.transcribe --list-languages", file=sys.stderr)
+            return 1
+        if language in LOW_RESOURCE_WARNING:
+            print(
+                f"ATTENTION : Whisper a tres peu de donnees pour "
+                f"'{language_name(language)}' ({language}). Le texte risque d'etre faux\n"
+                f"  -> essaie --model small ou medium, et compare avec la detection automatique\n"
+                f"  -> pour un vrai resultat, voir README : modele specialise malagasy",
+                file=sys.stderr,
+            )
 
     audio_path = Path(args.audio)
     if not audio_path.is_file():
@@ -125,7 +185,7 @@ def main(argv=None) -> int:
     transcribe_audio(
         audio_path,
         model_name=args.model,
-        language=args.language,
+        language=language,
         output_dir=args.output_dir or DEFAULT_OUTPUT_DIR,
     )
     return 0
