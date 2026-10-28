@@ -17,6 +17,7 @@ tu les **double-cliques**, ils se replacent tout seuls au bon endroit.
 |---|---|
 | **`demarrer.bat`** | installe tout : `.venv` + `pip install -r requirements.txt` + tests (1re fois, long) |
 | **`verifier.bat`** | vérifie l'installation : version de Python, 6 tests, aide, `ffmpeg` (10 s) |
+| **`creer_audio_test.bat`** | **pas d'audio sous la main ?** il fabrique `data\test.mp3` avec la voix de Windows |
 | **`transcrire.bat`** | transcrit un audio de `data\` en `.srt` (glisse-dépose ton fichier dessus !) |
 | **`diagnostic.bat`** | écrit `diagnostic.txt` avec tous les infos utiles si ça bloque |
 
@@ -194,6 +195,8 @@ python -m src.transcribe --help
 
 1. Enregistre un petit audio de 10 à 30 secondes (le dictaphone du téléphone suffit)
    ou prends n'importe quel `.mp3` court.
+   **Pas de micro ?** Double-clique sur **`creer_audio_test.bat`** : il génère
+   `data\test.mp3` en synthèse vocale Windows (phrase française déjà prête).
 2. Dans l'explorateur de VS Code, **glisse-dépose** le fichier dans le dossier **`data/`**.
 3. Renomme-le **`test.mp3`** (clic droit sur le fichier → *Renommer*).
    *(Un `test.wav` marche aussi, adapte juste la commande de l'étape 5.)*

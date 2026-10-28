@@ -111,10 +111,16 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 
 ## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
+> 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
+> dossier qui contient `requirements.txt`, `src/`, `tests/`, `data/`. Que ce soit
+> `D:\Projet IA\Projet-IA-` ou `D:\Projet IA` (projet mis à plat), c'est **ce
+> dossier-là** qu'il faut utiliser dans toutes les commandes.
+
 | Fichier | Rôle |
 |---|---|
 | **`demarrer.bat`** | `.venv` + `pip install -r requirements.txt` + tests |
 | **`verifier.bat`** | vérifie Python, les 6 tests, l'aide et `ffmpeg` |
+| **`creer_audio_test.bat`** | fabrique `data\test.mp3` avec la voix de Windows (pas besoin de micro) |
 | **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
@@ -142,6 +148,7 @@ terminal est au mauvais endroit).
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
 ├── demarrer.bat        # Windows : double-clic = install + tests
 ├── verifier.bat        # Windows : double-clic = verification rapide
+├── creer_audio_test.bat # Windows : fabrique data/test.mp3 (voix Windows)
 ├── transcrire.bat      # Windows : glisser un audio dessus -> .srt
 ├── diagnostic.bat      # Windows : rapport de depannage
 ├── *.ps1               # scripts appeles par les .bat
