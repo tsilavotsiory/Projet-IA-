@@ -155,6 +155,32 @@ fr_test.mp3            fr         fr           Bonjour tout le monde...
 Colonne **DETECTE** = ce que Whisper reconnaît tout seul : c'est l'info la plus
 utile pour savoir si ta langue est bien prise en charge.
 
+### 🔍 Vérifier ce que Whisper *entend* (sans transcrire)
+
+```bash
+python -m src.transcribe data/test1.m4a --detect-only --model tiny
+```
+
+```text
+Langues detectees par Whisper (tiny) sur data/test1.m4a :
+  mg   malagasy              42.0 %
+  en   english               21.0 %
+  sw   swahili               11.0 %
+  ...
+```
+
+- `mg` en tête → Whisper **entend** du malagasy : le problème est la production
+  du texte (vocabulaire absent de l'entraînement), pas ta voix.
+- une autre langue en tête avec un score élevé → l'audio est peut-être musical,
+  bruité ou dans une autre langue.
+
+### 🎵 Une chanson ne se transcrit pas
+
+Whisper n'est pas un transcripteur de paroles : sur de la musique il **hallucine**
+(phrases inventées, répétitions, `wwwwwwww`). Constaté sur `data/test1.m4a`
+(chanson malagasy) : sortie inexploitable même avec `--no-condition`.
+Pour tester correctement, il faut un **enregistrement de parole** de 30 s.
+
 ### 🔁 « Le texte est du charabia / il répète la même phrase »
 
 C'est le symptôme classique : Whisper **boucle** (`Watchanli lu ku a yznaam` ×4)

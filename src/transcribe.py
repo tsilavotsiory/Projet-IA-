@@ -14,6 +14,7 @@ appelleront ce fichier : elles ne sont PAS a faire ici.
 """
 
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -72,6 +73,12 @@ def detect_repetition(text: str, min_repeats: int = 3, max_words: int = 8):
     Whisper, quand il ne comprend pas (langue peu dotee, musique, silence),
     repete la meme phrase en boucle. On renvoie la phrase repetee, ou None.
     """
+    # cas 1 : un meme caractere repete en masse ("wwwwwwwwwww...")
+    longue_chaine = re.search(r"(\S)\1{14,}", text)
+    if longue_chaine:
+        return longue_chaine.group(0)[:20] + "..."
+
+    # cas 2 : une suite de mots repetee en boucle
     mots = text.split()
     if len(mots) < min_repeats * 2:
         return None
@@ -125,6 +132,41 @@ def _check_ffmpeg() -> None:
             "  Ubuntu  : sudo apt install ffmpeg\n"
             "Verifie ensuite avec : ffmpeg -version"
         )
+
+
+def detect_language_only(audio_path, model_name: str = "base", top: int = 5):
+    """Affiche ce que Whisper croit entendre comme langue (top N probabilites).
+
+    Utile quand le texte obtenu est incomprehensible : on voit si l'audio est
+    acoustiquement reconnu comme malagasy, anglais, etc.
+    """
+    audio_path = Path(audio_path)
+    if not audio_path.is_file():
+        raise FileNotFoundError(f"Fichier audio introuvable : {audio_path}")
+    _check_ffmpeg()
+    try:
+        import whisper
+    except ImportError as error:
+        raise SystemExit(
+            "Whisper n'est pas installe dans l'environnement Python actif.\n"
+            "Depuis la racine du projet :  pip install -r requirements.txt"
+        ) from error
+
+    model = whisper.load_model(model_name)
+    audio = whisper.pad_or_trim(whisper.load_audio(str(audio_path)))
+    mel = whisper.log_mel_spectrogram(audio).to(model.device)
+    _, probas = model.detect_language(mel)
+
+    classement = sorted(probas.items(), key=lambda kv: kv[1], reverse=True)[:top]
+    print(f"Langues detectees par Whisper ({model_name}) sur {audio_path} :")
+    for code, probabilite in classement:
+        print(f"  {code:<4} {language_name(code):<20} {probabilite * 100:5.1f} %")
+    meilleur = classement[0][0] if classement else "?"
+    print("")
+    print(f"Langue la plus probable : {meilleur} ({language_name(meilleur)})")
+    if meilleur == "mg" and classement[0][1] < 0.5:
+        print("  -> le modele hesite : c'est typique d'une langue peu vue a l'entrainement")
+    return classement
 
 
 def transcribe_audio(
@@ -223,6 +265,11 @@ def main(argv=None) -> int:
         help="Texte d'amorce : aide l'orthographe (ex: 'Sous-titres en malagasy officiel')",
     )
     parser.add_argument(
+        "--detect-only",
+        action="store_true",
+        help="Affiche seulement la langue detectee (top 5), sans transcrire",
+    )
+    parser.add_argument(
         "--list-languages",
         action="store_true",
         help="Affiche les 99 langues comprises par Whisper, puis quitte",
@@ -282,6 +329,10 @@ def main(argv=None) -> int:
             file=sys.stderr,
         )
         return 1
+
+    if args.detect_only:
+        detect_language_only(audio_path, model_name=args.model)
+        return 0
 
     transcribe_audio(
         audio_path,
