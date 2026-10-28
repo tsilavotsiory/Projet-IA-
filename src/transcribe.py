@@ -37,7 +37,12 @@ from src.languages import (  # noqa: E402
 )
 from src.subtitles import write_srt, write_txt  # noqa: E402
 
-SUPPORTED_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac", ".mp4", ".webm"}
+# Whisper lit l'audio via ffmpeg : tout ce que ffmpeg sait ouvrir marche.
+SUPPORTED_EXTENSIONS = {
+    ".mp3", ".wav", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus",
+    ".flac", ".wma", ".aiff", ".aif", ".amr", ".3gp",
+    ".mp4", ".webm", ".mkv", ".mov",
+}
 
 # Langues pour lesquelles Whisper a tres peu de donnees d'entrainement :
 # la transcription sera souvent approximative, meme avec un gros modele.
@@ -322,13 +327,27 @@ def main(argv=None) -> int:
             file=sys.stderr,
         )
         return 1
-    if audio_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+
+    # Un nom de fichier avec des espaces ou des parentheses casse la ligne de
+    # commande si on oublie les guillemets : on previent tout de suite.
+    if " " in audio_path.name:
         print(
-            f"Erreur : extension non supportee ({audio_path.suffix}). "
-            f"Extensions acceptees : {', '.join(sorted(SUPPORTED_EXTENSIONS))}",
+            f"Remarque : le nom contient des espaces ({audio_path.name}).\n"
+            f'  Pense aux guillemets : python -m src.transcribe "{audio_path}" ...',
+            file=sys.stderr,
+        )
+    if audio_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        cible = audio_path.with_suffix(".mp3")
+        print(
+            f"Erreur : extension non supportee ({audio_path.suffix}).\n"
+            f"Extensions acceptees : {', '.join(sorted(SUPPORTED_EXTENSIONS))}\n"
+            f"Astuce : convertis le fichier avec ffmpeg, par exemple :\n"
+            f'  ffmpeg -i "{audio_path}" "{cible}"',
             file=sys.stderr,
         )
         return 1
+
+
 
     if args.detect_only:
         detect_language_only(audio_path, model_name=args.model)

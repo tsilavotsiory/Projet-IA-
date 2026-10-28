@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.transcribe import main, transcribe_audio
+from src.transcribe import SUPPORTED_EXTENSIONS, main, transcribe_audio
 
 
 class TestTranscribeCli(unittest.TestCase):
@@ -34,6 +34,29 @@ class TestTranscribeCli(unittest.TestCase):
                 code = main([fichier.name])
         self.assertEqual(code, 1)
         self.assertIn("extension non supportee", err.getvalue())
+
+    def test_aac_est_accepte(self):
+        # .aac (chanson) ne doit plus etre refuse
+        self.assertIn(".aac", SUPPORTED_EXTENSIONS)
+        self.assertIn(".m4a", SUPPORTED_EXTENSIONS)
+
+    def test_extension_propose_une_conversion(self):
+        with tempfile.NamedTemporaryFile(suffix=".xyz") as fichier:
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                code = main([fichier.name])
+        self.assertEqual(code, 1)
+        self.assertIn("ffmpeg -i", err.getvalue())
+
+    def test_nom_avec_espaces(self):
+        # Un nom du type "The Beatles - Hey Jude (128).xyz" doit avertir sur les
+        # guillemets (test deterministe : l'extension est refusee avant ffmpeg).
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "The Beatles - Hey Jude (128).xyz"
+            fichier.write_bytes(b"x")
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                code = main([str(fichier)])
+        self.assertEqual(code, 1)
+        self.assertIn("guillemets", err.getvalue())
 
     def test_help(self):
         with contextlib.redirect_stdout(io.StringIO()) as sortie:

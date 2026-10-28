@@ -105,6 +105,9 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | `ImportError: Start directory is not importable: 'tests'` | Idem : lancer les tests depuis la racine du projet |
 | `ModuleNotFoundError: No module named 'src'` | Idem : `python -m src.transcribe …` se lance depuis la racine |
 | `FileNotFoundError: ffmpeg` / `No such file or directory` | ffmpeg non installé (voir Prérequis) |
+| `extension non supportee (.aac)` | convertis d'abord : `ffmpeg -i entree.aac sortie.mp3` (`.aac`, `.aiff`, `.opus`, `.wma`, `.mkv` sont acceptés depuis la v0.2) |
+| `can't open file ... [fichier.py](http://fichier.py)` | tu as collé un lien Markdown au lieu du nom : tape le nom du fichier à la main |
+| `SyntaxError` dans un `python -c "..."` | les `*` viennent de la mise en forme du chat (`_` et `*` deviennent de l'italique) : recopie la commande sans `*` |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
