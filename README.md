@@ -121,6 +121,9 @@ python -m src.transcribe --list-languages
 
 ### Choisir la langue
 
+Options utiles : `--no-condition` (coupe les boucles), `--prompt "texte"`
+(amorce d'orthographe), `--model turbo` (meilleur rapport qualité/vitesse).
+
 `--language` accepte **le code ou le nom**, en majuscules ou non :
 
 ```bash
@@ -151,6 +154,36 @@ fr_test.mp3            fr         fr           Bonjour tout le monde...
 
 Colonne **DETECTE** = ce que Whisper reconnaît tout seul : c'est l'info la plus
 utile pour savoir si ta langue est bien prise en charge.
+
+### 🔁 « Le texte est du charabia / il répète la même phrase »
+
+C'est le symptôme classique : Whisper **boucle** (`Watchanli lu ku a yznaam` ×4)
+quand il ne comprend pas l'audio. Trois causes, dans l'ordre de fréquence :
+
+1. **La langue est très peu dotée** dans Whisper (malagasy, maori, lingala...) ;
+2. **Le modèle est trop petit** pour cette langue (`tiny` est un jouet) ;
+3. **Ce n'est pas de la parole** : Whisper ne sait pas transcrire un chant, une
+   musique ou un audio très bruité — il invente.
+
+Remèdes, du plus rapide au plus efficace :
+
+```bash
+# 1. couper les boucles
+python -m src.transcribe data/test.mp3 --model small --language mg --no-condition
+
+# 2. aider l'orthographe avec une amorce
+python -m src.transcribe data/test.mp3 --model small --language mg --prompt "malagasy officiel"
+
+# 3. tester si c'est la langue ou l'audio : le même extrait en français
+python -m src.transcribe data/test.mp3 --model small --language fr
+```
+
+Le script affiche désormais automatiquement une alerte **qualité** quand il
+détecte une boucle ou une langue peu dotée.
+
+> 📌 Pour un résultat réellement utilisable en malagasy, il faut un modèle
+> spécialisé (tableau ci-dessous) : Whisper de base ne suffira pas, quel que
+> soit le modèle.
 
 ### ⚠️ Cas du malagasy : supporté, mais peu fiable
 

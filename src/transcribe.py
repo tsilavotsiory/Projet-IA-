@@ -53,6 +53,66 @@ LOW_RESOURCE_WARNING = {
     "ba": "bachkir",
 }
 
+# Tous les modeles proposes par openai-whisper (whisper._MODELS)
+WHISPER_MODELS = [
+    "tiny", "tiny.en",
+    "base", "base.en",
+    "small", "small.en",
+    "medium", "medium.en",
+    "large-v1", "large-v2", "large-v3", "large", "large-v3-turbo", "turbo",
+]
+
+# Les modeles ".en" ne comprennent que l'anglais
+ENGLISH_ONLY_MODELS = {m for m in WHISPER_MODELS if m.endswith(".en")}
+
+
+def detect_repetition(text: str, min_repeats: int = 3, max_words: int = 8):
+    """Detecte les boucles typiques de Whisper ("blabla blabla blabla").
+
+    Whisper, quand il ne comprend pas (langue peu dotee, musique, silence),
+    repete la meme phrase en boucle. On renvoie la phrase repetee, ou None.
+    """
+    mots = text.split()
+    if len(mots) < min_repeats * 2:
+        return None
+    # on cherche la plus longue suite de mots repetee >= min_repeats fois
+    for taille in range(max_words, 0, -1):
+        for debut in range(0, min(len(mots) - taille * min_repeats + 1, 200)):
+            motif = mots[debut:debut + taille]
+            suite = 0
+            position = debut
+            while mots[position:position + taille] == motif:
+                suite += 1
+                position += taille
+            if suite >= min_repeats:
+                return " ".join(motif)
+    return None
+
+
+def quality_warning(text: str, language: str | None):
+    """Message d'avertissement si la sortie ressemble a une hallucination."""
+    if not text or not text.strip():
+        return (
+            "La transcription est VIDE. Causes possibles : audio silencieux, trop court,\n"
+            "  ou langue non reconnue. Essaie sans --language (detection automatique)."
+        )
+    motif = detect_repetition(text)
+    avertissements = []
+    if motif:
+        avertissements.append(
+            f"Repetitions detectees ('{motif}') : Whisper boucle, il ne comprend pas l'audio.\n"
+            f"  -> relance avec --no-condition (evite les boucles)\n"
+            f"  -> essaie un modele plus gros (--model small, puis medium)"
+        )
+    if language and language in LOW_RESOURCE_WARNING:
+        avertissements.append(
+            f"'{language_name(language)}' est une langue tres peu dotee dans Whisper :\n"
+            f"  le texte est souvent faux meme avec --model large.\n"
+            f"  -> pour un vrai resultat : modele specialise (voir README)"
+        )
+    return "\n".join(avertissements) if avertissements else None
+
+
 
 def _check_ffmpeg() -> None:
     """Verifie que ffmpeg est disponible avant de charger un gros modele."""
@@ -72,8 +132,15 @@ def transcribe_audio(
     model_name: str = "base",
     language: str | None = None,
     output_dir=DEFAULT_OUTPUT_DIR,
+    condition_on_previous_text: bool = True,
+    initial_prompt: str | None = None,
 ) -> dict:
-    """Charge Whisper, transcrit l'audio, ecrit le .srt et le .txt."""
+    """Charge Whisper, transcrit l'audio, ecrit le .srt et le .txt.
+
+    condition_on_previous_text=False limite les boucles d'hallucination
+    (utile pour les langues peu dotees et les audios difficiles).
+    initial_prompt permet de donner le style/orthographe attendus.
+    """
     audio_path = Path(audio_path)
     if not audio_path.is_file():
         raise FileNotFoundError(f"Fichier audio introuvable : {audio_path}")
@@ -97,15 +164,31 @@ def transcribe_audio(
 
     print(f"Transcription de {audio_path} ...")
     # fp16=False : evite une erreur/avertissement sur CPU (cas le plus courant)
-    result = model.transcribe(str(audio_path), language=language, fp16=False)
+    options = {
+        "language": language,
+        "fp16": False,
+        "condition_on_previous_text": condition_on_previous_text,
+    }
+    if initial_prompt:
+        options["initial_prompt"] = initial_prompt
+    result = model.transcribe(str(audio_path), **options)
 
     output_dir = Path(output_dir)
     srt_path = write_srt(result["segments"], output_dir / f"{audio_path.stem}.srt")
     txt_path = write_txt(result["text"], output_dir / f"{audio_path.stem}.txt")
 
-    print(f"Langue detectee : {result.get('language', '?')}")
+    langue = result.get("language")
+    print(f"Langue detectee : {langue or '?'} ({language_name(langue) if langue else 'inconnue'})")
     print(f"Sous-titres : {srt_path}")
     print(f"Texte brut  : {txt_path}")
+
+    avertissement = quality_warning(result.get("text", ""), language)
+    if avertissement:
+        print("")
+        print("ATTENTION - qualite de la transcription :")
+        for ligne in avertissement.splitlines():
+            print("  " + ligne)
+
     return {"srt": srt_path, "txt": txt_path, "result": result}
 
 
@@ -119,8 +202,9 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--model",
         default="base",
-        choices=["tiny", "base", "small", "medium", "large"],
-        help="Taille du modele : tiny = rapide pour tester, base/small = meilleur texte (defaut: base)",
+        choices=WHISPER_MODELS,
+        help="Modele Whisper : tiny/base/small/medium/large-v3/turbo... "
+             "(tiny = rapide pour tester, small = bon compromis, turbo = meilleur et rapide)",
     )
     parser.add_argument(
         "--language",
@@ -128,6 +212,16 @@ def main(argv=None) -> int:
         help="Langue : code (fr, en, mg) ou nom (malagasy, french). Vide = detection automatique",
     )
     parser.add_argument("--output-dir", default=None, help="Dossier de sortie (defaut: outputs/ a la racine du projet)")
+    parser.add_argument(
+        "--no-condition",
+        action="store_true",
+        help="Evite les boucles de repetition (langues peu dotees, musique, bruit)",
+    )
+    parser.add_argument(
+        "--prompt",
+        default=None,
+        help="Texte d'amorce : aide l'orthographe (ex: 'Sous-titres en malagasy officiel')",
+    )
     parser.add_argument(
         "--list-languages",
         action="store_true",
@@ -154,6 +248,13 @@ def main(argv=None) -> int:
             if proches:
                 print(f"Langues proches   : {', '.join(proches)}", file=sys.stderr)
             print("Liste complete    : python -m src.transcribe --list-languages", file=sys.stderr)
+            return 1
+        if args.model in ENGLISH_ONLY_MODELS and language != "en":
+            print(
+                f"Erreur : le modele '{args.model}' ne comprend QUE l'anglais.\n"
+                f"Utilise 'tiny', 'base', 'small', 'medium' ou 'large-v3' pour '{language}'.",
+                file=sys.stderr,
+            )
             return 1
         if language in LOW_RESOURCE_WARNING:
             print(
@@ -187,6 +288,8 @@ def main(argv=None) -> int:
         model_name=args.model,
         language=language,
         output_dir=args.output_dir or DEFAULT_OUTPUT_DIR,
+        condition_on_previous_text=not args.no_condition,
+        initial_prompt=args.prompt,
     )
     return 0
 

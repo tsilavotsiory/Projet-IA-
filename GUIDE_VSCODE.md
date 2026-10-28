@@ -235,10 +235,16 @@ menu *Sous-titres → Ajouter un fichier de sous-titres* → choisis `outputs/te
    ```
 2. Transcrire en malagasy :
    ```powershell
-   python -m src.transcribe data/test.mp3 --model tiny --language mg
+   python -m src.transcribe data/test.mp3 --model small --language mg --no-condition
    ```
    (`mg`, `mlg` et `malagasy` sont équivalents ; sans `--language`, Whisper détecte tout seul)
-3. Pour comparer plusieurs audios/langues d'un coup : nomme les fichiers
+   - `--model small` : meilleur que `tiny`, encore raisonnable sur CPU
+   - `--no-condition` : évite les boucles de répétition
+3. **Si le texte est incompréhensible** (répétitions, mots inventés) : c'est
+   normal pour le malagasy avec Whisper. Le script t'affiche maintenant une
+   alerte `ATTENTION - qualite de la transcription`. Voir le README,
+   section « Le texte est du charabia ».
+4. Pour comparer plusieurs audios/langues d'un coup : nomme les fichiers
    `mg_test.mp3`, `fr_test.mp3`, `en_test.mp3` dans `data\`, puis double-clique sur
    **`tester_langues.bat`** → rapport dans `outputs\rapport_langues.txt`.
 

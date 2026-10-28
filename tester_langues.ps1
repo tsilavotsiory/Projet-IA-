@@ -4,8 +4,8 @@
 
     UTILISATION
         Double-clic sur tester_langues.bat
-        ou, pour choisir le modele :
-            .\tester_langues.ps1 -Model small
+        ou, pour choisir le modele / couper les boucles :
+            .\tester_langues.ps1 -Model small -NoCondition
 
     CONVENTION DE NOMMAGE (important) :
         data\mg_test.mp3   -> force la langue malagasy ("mg")
@@ -18,7 +18,8 @@
 #>
 
 param(
-    [string]$Model = "tiny"
+    [string]$Model = "tiny",
+    [switch]$NoCondition
 )
 
 $ErrorActionPreference = "Continue"
@@ -65,16 +66,18 @@ foreach ($audio in $audios) {
         if ($code) { $code = "$code".Trim() }
     }
 
+    $options = @()
+    if ($NoCondition) { $options += "--no-condition" }
     if ($code) {
         $attendu = $code
         Write-Host ""
         Write-Host "-> $($audio.Name)  (langue forcee : $code)" -ForegroundColor Cyan
-        $sortie = & $py -m src.transcribe $audio.FullName --model $Model --language $code 2>&1
+        $sortie = & $py -m src.transcribe $audio.FullName --model $Model --language $code @options 2>&1
     } else {
         $attendu = "auto"
         Write-Host ""
         Write-Host "-> $($audio.Name)  (detection automatique)" -ForegroundColor Cyan
-        $sortie = & $py -m src.transcribe $audio.FullName --model $Model 2>&1
+        $sortie = & $py -m src.transcribe $audio.FullName --model $Model @options 2>&1
     }
     $codeSortie = $LASTEXITCODE
     $sortie | ForEach-Object { Write-Host "   $_" }
