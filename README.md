@@ -157,6 +157,32 @@ utile pour savoir si ta langue est bien prise en charge.
 
 ### 🔍 Vérifier ce que Whisper *entend* (sans transcrire)
 
+Le plus simple, sans option spéciale :
+
+```bash
+python detecter.py data/test1.m4a
+```
+
+```text
+CODE  LANGUE                PROBABILITE
+----------------------------------------------
+te    telugu                 27.9 %
+es    spanish                20.5 %
+id    indonesian              7.7 %
+...
+=> Langue la plus probable : te - telugu (27.9 %)
+   Le modele hesite beaucoup (score < 50 %).
+```
+
+⚠️ **Résultat réel obtenu sur `data/test1.m4a` (chanson malagasy) : `mg`
+n'apparaît même pas dans le top 5.** Sur de la musique, Whisper n'identifie
+aucune langue : les scores sont tous bas et dispersés. C'est la preuve que
+`--language mg` **force** une langue que l'audio ne contient pas — d'où le
+pseudo-malagasy inventé.
+
+Variant avec le module `src` :
+
+
 ```bash
 python -m src.transcribe data/test1.m4a --detect-only --model tiny
 ```
