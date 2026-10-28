@@ -258,6 +258,48 @@ Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
 > malagasy avec `--model tiny`, puis `base`, puis `small`, et compare les trois
 > `.txt` dans `outputs/`. C'est la preuve expérimentale demandée à l'étape 1.
 
+## 🎵 Transcrire les paroles d'une chanson (`paroles.bat`)
+
+### Où ? Toujours dans le même dossier : `D:\Projet IA`
+
+Il n'y a **aucun fichier à modifier**. Tu tapes les commandes dans le terminal
+de VS Code, ouvert sur le dossier du projet. Le script range tout lui-même :
+
+| Dossier | Rôle | Qui l'écrit |
+|---|---|---|
+| `data\` | tu **déposes** ta chanson ici (`.mp3`, `.aac`, `.m4a`, ...) | toi |
+| `separated\` | la **voix isolée** extraite par demucs (`vocals.wav`) | `paroles.bat` |
+| `outputs\` | le **résultat** : `<nom>.txt` (texte) et `<nom>.srt` (sous-titres) | `paroles.bat` |
+
+### Comment ? Deux clics
+
+1. Copie ta chanson dans `D:\Projet IA\data\`
+2. **Double-clic sur `paroles.bat`** → il liste les audios de `data\` et demande
+   lequel transcrire (ou glisse directement le fichier **sur** `paroles.bat`)
+3. Il fait tout : séparation de la voix (demucs) → transcription (Whisper) →
+   affichage des premières lignes, résultat dans `outputs\`
+
+### En terminal (avec options)
+
+```powershell
+# la chanson entiere, modele small (bon compromis)
+.\paroles.ps1 -Audio "data\The Beatles - Hey Jude (128).aac" -Model small -Language en
+
+# plus rapide pour tester
+.\paroles.ps1 -Audio "data\ma_chanson.mp3" -Model tiny -Language en
+```
+
+Les guillemets autour du chemin sont **obligatoires** s'il y a des espaces.
+
+### Ce que fait demucs, concrètement
+
+`demucs --two-stems=vocals` sépare la chanson en 2 pistes : `vocals.wav` (la voix)
+et `no_vocals.wav` (les instruments). Whisper transcrit **uniquement la voix** :
+beaucoup moins d'hallucinations sur l'intro instrumentale et les `na na na`.
+
+> ⚠️ Une chanson reste un exercice difficile : intro instrumentale, chœurs
+> superposés, final a cappella. Attends-toi à des passages vides ou approximatifs.
+
 ## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
 > 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
@@ -272,6 +314,7 @@ Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
 | **`creer_audio_test.bat`** | fabrique `data\test.mp3` avec la voix de Windows (pas besoin de micro) |
 | **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
 | **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
+| **`paroles.bat`** | paroles d'une chanson : sépare la voix (demucs) puis transcrit |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
 Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
@@ -298,6 +341,7 @@ terminal est au mauvais endroit).
 │   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
+├── separated/          # voix isolée par demucs (ignoré par Git)
 ├── demarrer.bat        # Windows : double-clic = install + tests
 ├── verifier.bat        # Windows : double-clic = verification rapide
 ├── creer_audio_test.bat # Windows : fabrique data/test.mp3 (voix Windows)
