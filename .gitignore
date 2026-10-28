@@ -12,3 +12,6 @@ outputs/*
 
 # Modeles Whisper telecharges localement
 *.pt
+
+# Rapport du script diagnostic.bat (local, pas a versionner)
+diagnostic.txt

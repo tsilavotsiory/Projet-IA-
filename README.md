@@ -37,6 +37,11 @@ avec le modèle open-source **Whisper d'OpenAI**.
    - Windows : `winget install ffmpeg` (puis rouvrir le terminal)
    - Vérifier : `ffmpeg -version`
 
+> ⚠️ **Toutes les commandes ci-dessous se lancent depuis la racine du projet**
+> (le dossier qui contient `requirements.txt`, `src/`, `tests/`). Si ton terminal
+> affiche `.../src>`, remonte avec `cd ..`. C'est la cause n°1 des erreurs
+> « fichier introuvable » / « module not found ».
+
 ### Installation
 
 ```bash
@@ -51,6 +56,8 @@ pip install -r requirements.txt  # long la 1re fois (PyTorch est gros), c'est no
 python -m unittest discover -s tests -v
 python -m src.transcribe --help
 ```
+
+*(la forme courte `python src/transcribe.py --help` fonctionne aussi)*
 
 ### Vraie transcription
 
@@ -94,10 +101,188 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 
 | Erreur | Cause probable |
 |---|---|
+| `ERROR: Could not open requirements file … 'requirements.txt'` | Commande lancée depuis `src/` : `cd ..` puis relance |
+| `ImportError: Start directory is not importable: 'tests'` | Idem : lancer les tests depuis la racine du projet |
+| `ModuleNotFoundError: No module named 'src'` | Idem : `python -m src.transcribe …` se lance depuis la racine |
 | `FileNotFoundError: ffmpeg` / `No such file or directory` | ffmpeg non installé (voir Prérequis) |
+| `extension non supportee (.aac)` | convertis d'abord : `ffmpeg -i entree.aac sortie.mp3` (`.aac`, `.aiff`, `.opus`, `.wma`, `.mkv` sont acceptés depuis la v0.2) |
+| `can't open file ... [fichier.py](http://fichier.py)` | tu as collé un lien Markdown au lieu du nom : tape le nom du fichier à la main |
+| `SyntaxError` dans un `python -c "..."` | les `*` viennent de la mise en forme du chat (`_` et `*` deviennent de l'italique) : recopie la commande sans `*` |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
+
+## 🌍 Tester plusieurs langues (dont le malagasy)
+
+### Voir les langues comprises par Whisper
+
+```bash
+python -m src.transcribe --list-languages
+```
+
+100 entrées `code=nom` (`mg=malagasy`, `fr=french`, `en=english`, `sw=swahili`, ...).
+
+### Choisir la langue
+
+Options utiles : `--no-condition` (coupe les boucles), `--prompt "texte"`
+(amorce d'orthographe), `--model turbo` (meilleur rapport qualité/vitesse).
+
+`--language` accepte **le code ou le nom**, en majuscules ou non :
+
+```bash
+python -m src.transcribe data/test.mp3 --language mg        # malagasy
+python -m src.transcribe data/test.mp3 --language malagasy   # pareil
+python -m src.transcribe data/test.mp3 --language mlg        # code ISO 639-3, pareil
+python -m src.transcribe data/test.mp3                       # sans --language : detection auto
+```
+
+Une langue inconnue est refusée **avant** de télécharger le modèle, avec des
+suggestions. Les langues très peu dotées (malagasy, maori, lingala, tibétain...)
+affichent un avertissement de qualité.
+
+### Tester tous tes audios d'un coup
+
+1. Nomme chaque fichier avec le code de sa langue devant :
+   `data\mg_test.mp3`, `data\fr_test.mp3`, `data\en_test.mp3`, `data\sw_test.mp3`...
+   *(un fichier sans préfixe reconnu est transcrit en détection automatique)*
+2. Double-clique sur **`tester_langues.bat`** (ou `.	ester_langues.ps1 -Model small`).
+3. Le rapport arrive dans **`outputs\rapport_langues.txt`** :
+
+```text
+FICHIER                ATTENDU    DETECTE      DEBUT DU TEXTE
+----------------------------------------------------------------------------
+mg_test.mp3            mg         sw           ...
+fr_test.mp3            fr         fr           Bonjour tout le monde...
+```
+
+Colonne **DETECTE** = ce que Whisper reconnaît tout seul : c'est l'info la plus
+utile pour savoir si ta langue est bien prise en charge.
+
+### 🔍 Vérifier ce que Whisper *entend* (sans transcrire)
+
+Le plus simple, sans option spéciale :
+
+```bash
+python detecter.py data/test1.m4a
+```
+
+```text
+CODE  LANGUE                PROBABILITE
+----------------------------------------------
+te    telugu                 27.9 %
+es    spanish                20.5 %
+id    indonesian              7.7 %
+...
+=> Langue la plus probable : te - telugu (27.9 %)
+   Le modele hesite beaucoup (score < 50 %).
+```
+
+⚠️ **Résultat réel obtenu sur `data/test1.m4a` (chanson malagasy) : `mg`
+n'apparaît même pas dans le top 5.** Sur de la musique, Whisper n'identifie
+aucune langue : les scores sont tous bas et dispersés. C'est la preuve que
+`--language mg` **force** une langue que l'audio ne contient pas — d'où le
+pseudo-malagasy inventé.
+
+Variant avec le module `src` :
+
+
+```bash
+python -m src.transcribe data/test1.m4a --detect-only --model tiny
+```
+
+```text
+Langues detectees par Whisper (tiny) sur data/test1.m4a :
+  mg   malagasy              42.0 %
+  en   english               21.0 %
+  sw   swahili               11.0 %
+  ...
+```
+
+- `mg` en tête → Whisper **entend** du malagasy : le problème est la production
+  du texte (vocabulaire absent de l'entraînement), pas ta voix.
+- une autre langue en tête avec un score élevé → l'audio est peut-être musical,
+  bruité ou dans une autre langue.
+
+### 🎵 Une chanson ne se transcrit pas
+
+Whisper n'est pas un transcripteur de paroles : sur de la musique il **hallucine**
+(phrases inventées, répétitions, `wwwwwwww`). Constaté sur `data/test1.m4a`
+(chanson malagasy) : sortie inexploitable même avec `--no-condition`.
+Pour tester correctement, il faut un **enregistrement de parole** de 30 s.
+
+### 🔁 « Le texte est du charabia / il répète la même phrase »
+
+C'est le symptôme classique : Whisper **boucle** (`Watchanli lu ku a yznaam` ×4)
+quand il ne comprend pas l'audio. Trois causes, dans l'ordre de fréquence :
+
+1. **La langue est très peu dotée** dans Whisper (malagasy, maori, lingala...) ;
+2. **Le modèle est trop petit** pour cette langue (`tiny` est un jouet) ;
+3. **Ce n'est pas de la parole** : Whisper ne sait pas transcrire un chant, une
+   musique ou un audio très bruité — il invente.
+
+Remèdes, du plus rapide au plus efficace :
+
+```bash
+# 1. couper les boucles
+python -m src.transcribe data/test.mp3 --model small --language mg --no-condition
+
+# 2. aider l'orthographe avec une amorce
+python -m src.transcribe data/test.mp3 --model small --language mg --prompt "malagasy officiel"
+
+# 3. tester si c'est la langue ou l'audio : le même extrait en français
+python -m src.transcribe data/test.mp3 --model small --language fr
+```
+
+Le script affiche désormais automatiquement une alerte **qualité** quand il
+détecte une boucle ou une langue peu dotée.
+
+> 📌 Pour un résultat réellement utilisable en malagasy, il faut un modèle
+> spécialisé (tableau ci-dessous) : Whisper de base ne suffira pas, quel que
+> soit le modèle.
+
+### ⚠️ Cas du malagasy : supporté, mais peu fiable
+
+Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
+`whisper/tokenizer.py`), mais avec très peu de données d'entraînement : attends-toi
+à un texte approximatif, même avec `--model large`. Pistes pour un vrai résultat
+(à faire à l'étape 2/3 du projet, pas à l'étape 1) :
+
+| Solution | Remarque |
+|---|---|
+| `Sunbird/asr-whisper-51-african-languages` | Whisper fine-tuné sur 51 langues africaines, malagasy WER ≈ 13,7 % (93,5 h d'entraînement) — via `faster-whisper` |
+| `facebook/mms-1b-all` avec `target_lang="mlg"` | Meta MMS, adaptateur malagasy dédié (1 162 langues) — via `transformers` |
+| `Flo976/w2v-bert-malagasy` | w2v-BERT 2.0 spécialisé malagasy, ≈ 13,4 % WER sur phrases courtes |
+| Fine-tuning Whisper sur tes propres audios | le plus juste pour ton accent/domaine, mais demande des données annotées |
+
+> Méthode de travail conseillée pour comparer : transcris le **même** audio
+> malagasy avec `--model tiny`, puis `base`, puis `small`, et compare les trois
+> `.txt` dans `outputs/`. C'est la preuve expérimentale demandée à l'étape 1.
+
+## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
+
+> 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
+> dossier qui contient `requirements.txt`, `src/`, `tests/`, `data/`. Que ce soit
+> `D:\Projet IA\Projet-IA-` ou `D:\Projet IA` (projet mis à plat), c'est **ce
+> dossier-là** qu'il faut utiliser dans toutes les commandes.
+
+| Fichier | Rôle |
+|---|---|
+| **`demarrer.bat`** | `.venv` + `pip install -r requirements.txt` + tests |
+| **`verifier.bat`** | vérifie Python, les 6 tests, l'aide et `ffmpeg` |
+| **`creer_audio_test.bat`** | fabrique `data\test.mp3` avec la voix de Windows (pas besoin de micro) |
+| **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
+| **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
+| **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
+
+Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
+tu les lances n'a aucune importance (c'est justement ce qui casse `pip` quand le
+terminal est au mauvais endroit).
+
+> ⚠️ `pip install -r requirements.txt` ne fonctionne que si le terminal est
+> **dans le dossier du projet**. Sinon :
+> `ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'`.
+> Solution : `cd` vers le dossier qui contient ce fichier, ou donne le chemin
+> complet : `pip install -r "D:\chemin\Projet-IA-\requirements.txt"`.
 
 ## Structure du projet
 
@@ -105,11 +290,20 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 .
 ├── src/
 │   ├── transcribe.py   # Personne 1 : charge Whisper, transcrit un audio
-│   └── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
+│   ├── subtitles.py    # Personne 1 : segments Whisper -> fichier .srt
+│   └── languages.py    # Personne 1 : les 100 langues de Whisper (+ alias, validation)
 ├── tests/
-│   └── test_subtitles.py
+│   ├── test_subtitles.py     # conversion des segments en .srt
+│   ├── test_languages.py     # codes/noms de langues (mg, mlg, malagasy...)
+│   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
+├── demarrer.bat        # Windows : double-clic = install + tests
+├── verifier.bat        # Windows : double-clic = verification rapide
+├── creer_audio_test.bat # Windows : fabrique data/test.mp3 (voix Windows)
+├── transcrire.bat      # Windows : glisser un audio dessus -> .srt
+├── diagnostic.bat      # Windows : rapport de depannage
+├── *.ps1               # scripts appeles par les .bat
 └── requirements.txt
 # À créer par les autres : api FastAPI (P2), .github/workflows (P3),
 # Dockerfile (P4), déploiement (P5), monitoring/ (P6)
