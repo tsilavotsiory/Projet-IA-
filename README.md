@@ -330,6 +330,32 @@ beaucoup moins d'hallucinations sur l'intro instrumentale et les `na na na`.
 > ⚠️ Une chanson reste un exercice difficile : intro instrumentale, chœurs
 > superposés, final a cappella. Attends-toi à des passages vides ou approximatifs.
 
+## 🧪 Analyse automatique d'une chanson malagasy (`analyser_malagasy.bat`)
+
+**Tout en un double-clic** : extrait court → voix isolée → malagasy + français → comparaison.
+
+```powershell
+.\analyser_malagasy.bat                              # prend data\test.mp3, choix auto de l'extrait
+.\analyser_malagasy.bat data\test.mp3 120 45         # extrait de 45 s à partir de 2 min
+```
+
+Ce que fait le script :
+
+1. lit la durée du fichier et coupe un extrait de **45 s** (par défaut au tiers de la
+   chanson, pour éviter l'intro instrumentale) — c'est **5 min au lieu de 30 min**
+2. `demucs` isole la voix → `separated\htdemucs\_extrait\vocals.wav`
+3. Whisper transcrit la voix en **malagasy** → `outputs\_analyse_<nom>_mg.txt`
+4. Whisper transcrit **la même voix** en **français** (témoin) → `outputs\_analyse_<nom>_fr.txt`
+5. `comparer.py` compare les deux → `outputs\_comparaison.txt`
+
+### Comment conclure
+
+| Observation | Conclusion |
+|---|---|
+| français lisible **et** malagasy incohérent | c'est **la langue** qui manque à Whisper → modèle spécialisé (Sunbird) |
+| les **deux** sont illisibles | mauvais passage (instrumental, chœurs) → relancer avec `-Debut 120` |
+| malagasy cohérent | excellente nouvelle : Whisper s'en sort sur ce passage |
+
 ## 🥊 Comparer deux transcriptions (`comparer.py`)
 
 Pour répondre à « Whisper entend-il vraiment du malagasy ou invente-t-il ? » :
@@ -379,6 +405,7 @@ Ajoute `--cote-a-cote` pour afficher les deux textes en colonnes.
 | **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
 | **`paroles.bat`** | paroles d'une chanson : sépare la voix (demucs) puis transcrit |
 | **`comparer.py`** | compare deux transcriptions (malagasy vs français) avec statistiques |
+| **`analyser_malagasy.bat`** | **tout en un** : extrait + voix isolée + malagasy + français + comparaison |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
 Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
