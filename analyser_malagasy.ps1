@@ -99,7 +99,7 @@ Write-Host "Extrait : de $Debut s a $($Debut + $Duree) s ($Duree s), modele $Mod
 Titre "1/4 - Fabrication de l'extrait ($Duree s)"
 $extrait = Join-Path "data" "_extrait.m4a"
 if (Test-Path $extrait) { Remove-Item $extrait -Force }
-& ffmpeg -y -loglevel error -ss $Debut -t $Duree -i $Audio -c:a aac -b:a 128k $extrait
+& ffmpeg -y -loglevel error -vn -map 0:a:0 -ss $Debut -t $Duree -i $Audio -c:a aac -b:a 128k $extrait
 if ((-not (Test-Path $extrait)) -or ((Get-Item $extrait).Length -lt 1000)) {
     Stop-AvecMessage "ffmpeg n'a pas pu creer l'extrait (fichier vide). Essaie un autre passage avec -Debut."
     exit 1
