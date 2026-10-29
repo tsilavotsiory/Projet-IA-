@@ -166,8 +166,21 @@ if ($LASTEXITCODE -ne 0) {
 # ---------------------------------------------------------------------------
 # 5) Resultat
 # ---------------------------------------------------------------------------
-$txt = Join-Path "outputs" ([System.IO.Path]::GetFileNameWithoutExtension($source) + ".txt")
-$srt = Join-Path "outputs" ([System.IO.Path]::GetFileNameWithoutExtension($source) + ".srt")
+$stem = [System.IO.Path]::GetFileNameWithoutExtension($source)
+$txt = Join-Path "outputs" ($stem + ".txt")
+$srt = Join-Path "outputs" ($stem + ".srt")
+
+# La voix isolee s'appelle toujours "vocals" : sans renommage, transcrire deux
+# chansons ecraserait outputs\vocals.txt. On renomme avec le nom de la chanson.
+if ($stem -eq "vocals") {
+    $piste = Split-Path (Split-Path $source -Parent) -Leaf
+    if ($piste) {
+        $txtCible = Join-Path "outputs" ($piste + ".txt")
+        $srtCible = Join-Path "outputs" ($piste + ".srt")
+        if (Test-Path $txt) { Copy-Item $txt $txtCible -Force; $txt = $txtCible }
+        if (Test-Path $srt) { Copy-Item $srt $srtCible -Force; $srt = $srtCible }
+    }
+}
 
 Write-Host ""
 Write-Host "=== Termine ===" -ForegroundColor Green
@@ -184,3 +197,6 @@ if (Test-Path $srt) { Write-Host "Sous-titres : $srt" -ForegroundColor Green }
 Write-Host ""
 Write-Host "Pour lire tout le texte :  notepad `"$txt`"" -ForegroundColor Cyan
 Write-Host "Pour de meilleures paroles : relance avec -Model medium (plus lent)" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Remarque : Whisper invente parfois une phrase au tout debut (silence ou" -ForegroundColor Yellow
+Write-Host "instrumental). Ici 'It's now or never' : ce n'est pas dans la chanson." -ForegroundColor Yellow

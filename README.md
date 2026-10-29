@@ -293,6 +293,34 @@ de VS Code, ouvert sur le dossier du projet. Le script range tout lui-même :
 
 Les guillemets autour du chemin sont **obligatoires** s'il y a des espaces.
 
+### Si tu le fais à la main (sans `paroles.bat`)
+
+```powershell
+# 1) isoler la voix (ici 6 min 35 pour 45 s d'audio : c'est lent sur CPU)
+python -m demucs --two-stems=vocals data/en_heyjude.m4a
+#    -> separated\htdemucs\en_heyjude\vocals.wav + no_vocals.wav
+
+# 2) transcrire la voix seule, avec un bon modèle
+python -m src.transcribe "separated\htdemucs\en_heyjude\vocals.wav" --model small --language en --no-condition
+
+# 3) renommer le résultat (sinon chaque chanson écrase outputs\vocals.txt)
+copy outputs\vocals.txt outputs\en_heyjude.txt
+copy outputs\vocals.srt outputs\en_heyjude.srt
+
+type outputs\en_heyjude.txt
+```
+
+Résultat obtenu sur Hey Jude (45 s, `small` + voix isolée) :
+
+```text
+It's now or never. Hey Jude, don't make it bad. Take a sad song and make it
+better. Remember to let her into your heart. Then you can start to make it better.
+```
+
+> ⚠️ `It's now or never` au début est une **hallucination** sur le silence /
+> l'instrumental : ce n'est pas dans la chanson. Whisper invente souvent une
+> phrase au tout début d'un extrait.
+
 ### Ce que fait demucs, concrètement
 
 `demucs --two-stems=vocals` sépare la chanson en 2 pistes : `vocals.wav` (la voix)
