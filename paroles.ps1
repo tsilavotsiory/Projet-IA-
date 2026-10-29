@@ -107,6 +107,21 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
+# Verifier que la ligne de commande demucs repond (versions 4.x)
+$demucsArgs = @("-m", "demucs")
+if (-not $sansDemucs) {
+    & $py -m demucs --help *> $null
+    if ($LASTEXITCODE -ne 0) {
+        & $py -m demucs.separate --help *> $null
+        if ($LASTEXITCODE -eq 0) { $demucsArgs = @("-m", "demucs.separate") }
+        else {
+            Write-Host "demucs est installe mais sa commande ne repond pas : on transcrit le fichier original." -ForegroundColor Yellow
+            Write-Host "  Pour le reinstaller proprement : $py -m pip install --force-reinstall demucs" -ForegroundColor Yellow
+            $sansDemucs = $true
+        }
+    }
+}
+
 # ---------------------------------------------------------------------------
 # 3) Separation de la voix (demucs)
 # ---------------------------------------------------------------------------
@@ -114,7 +129,7 @@ $source = $Audio
 if (-not $sansDemucs) {
     Write-Host ""
     Write-Host "Etape 1/2 - Separation de la voix (demucs, quelques minutes sur CPU)..." -ForegroundColor Cyan
-    & $py -m demucs --two-stems=vocals -o separated $Audio
+    & $py @demucsArgs --two-stems=vocals -o separated $Audio
     if ($LASTEXITCODE -ne 0) {
         Write-Host "demucs a echoue : on transcrit le fichier original." -ForegroundColor Yellow
     } else {

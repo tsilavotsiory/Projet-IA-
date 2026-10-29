@@ -109,6 +109,7 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | `can't open file ... [fichier.py](http://fichier.py)` | tu as collé un lien Markdown au lieu du nom : tape le nom du fichier à la main |
 | `SyntaxError` dans un `python -c "..."` | les `*` viennent de la mise en forme du chat (`_` et `*` deviennent de l'italique) : recopie la commande sans `*` |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
+| `ERROR: Operation cancelled by user` | Tu as appuyé sur `Ctrl+C` pendant `pip install` : rien n'est cassé, relance la même commande (le cache pip évite de re-télécharger) |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
@@ -268,7 +269,7 @@ de VS Code, ouvert sur le dossier du projet. Le script range tout lui-même :
 | Dossier | Rôle | Qui l'écrit |
 |---|---|---|
 | `data\` | tu **déposes** ta chanson ici (`.mp3`, `.aac`, `.m4a`, ...) | toi |
-| `separated\` | la **voix isolée** extraite par demucs (`vocals.wav`) | `paroles.bat` |
+| `separated\` | la **voix isolée** : `separated\htdemucs\<nom>\vocals.wav` | `paroles.bat` |
 | `outputs\` | le **résultat** : `<nom>.txt` (texte) et `<nom>.srt` (sous-titres) | `paroles.bat` |
 
 ### Comment ? Deux clics
