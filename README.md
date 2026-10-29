@@ -330,6 +330,39 @@ beaucoup moins d'hallucinations sur l'intro instrumentale et les `na na na`.
 > ⚠️ Une chanson reste un exercice difficile : intro instrumentale, chœurs
 > superposés, final a cappella. Attends-toi à des passages vides ou approximatifs.
 
+## 🥊 Comparer deux transcriptions (`comparer.py`)
+
+Pour répondre à « Whisper entend-il vraiment du malagasy ou invente-t-il ? » :
+on transcrit **le même audio** en `mg` puis en `fr`, et on compare.
+
+```powershell
+# même voix isolée, deux langues
+python -m src.transcribe "separated\htdemucs\test1\vocals.wav" --model small --language mg --no-condition
+copy outputs\vocals.txt outputs\test1_mg.txt
+python -m src.transcribe "separated\htdemucs\test1\vocals.wav" --model small --language fr --no-condition
+copy outputs\vocals.txt outputs\test1_fr.txt
+
+python comparer.py outputs\test1_mg.txt outputs\test1_fr.txt --noms "MALAGASY (mg)" "FRANCAIS (fr)"
+```
+
+Sortie :
+
+```text
+INDICATEUR                MALAGASY (mg)           FRANCAIS (fr)
+------------------------------------------------------------------------------
+mots                      59                      24
+mots uniques              42                      24
+diversite (%)             71.2                    100.0
+boucle detectee           non                     non
+------------------------------------------------------------------------------
+```
+
+- **diversité basse (< 35 %)** + boucle détectée = hallucination
+- le français propre sur le **même** audio prouve que le pipeline est bon :
+  c'est alors la **langue** qui manque à Whisper
+
+Ajoute `--cote-a-cote` pour afficher les deux textes en colonnes.
+
 ## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
 > 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
@@ -345,6 +378,7 @@ beaucoup moins d'hallucinations sur l'intro instrumentale et les `na na na`.
 | **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
 | **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
 | **`paroles.bat`** | paroles d'une chanson : sépare la voix (demucs) puis transcrit |
+| **`comparer.py`** | compare deux transcriptions (malagasy vs français) avec statistiques |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
 Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
