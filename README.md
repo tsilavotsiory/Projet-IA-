@@ -109,6 +109,8 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | `can't open file ... [fichier.py](http://fichier.py)` | tu as collé un lien Markdown au lieu du nom : tape le nom du fichier à la main |
 | `SyntaxError` dans un `python -c "..."` | les `*` viennent de la mise en forme du chat (`_` et `*` deviennent de l'italique) : recopie la commande sans `*` |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
+| `ERROR: Operation cancelled by user` | Tu as appuyé sur `Ctrl+C` pendant `pip install` : rien n'est cassé, relance la même commande (le cache pip évite de re-télécharger) |
+| `KeyboardInterrupt` pendant `demucs` ou `whisper` | `Ctrl+C` (ou une touche pressée dans le terminal) : rien n'est cassé, relance. Le chargement de PyTorch prend 20 à 40 s **sans rien afficher** : c'est normal, ne touche pas au clavier |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
@@ -258,6 +260,135 @@ Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
 > malagasy avec `--model tiny`, puis `base`, puis `small`, et compare les trois
 > `.txt` dans `outputs/`. C'est la preuve expérimentale demandée à l'étape 1.
 
+## 🎵 Transcrire les paroles d'une chanson (`paroles.bat`)
+
+### Où ? Toujours dans le même dossier : `D:\Projet IA`
+
+Il n'y a **aucun fichier à modifier**. Tu tapes les commandes dans le terminal
+de VS Code, ouvert sur le dossier du projet. Le script range tout lui-même :
+
+| Dossier | Rôle | Qui l'écrit |
+|---|---|---|
+| `data\` | tu **déposes** ta chanson ici (`.mp3`, `.aac`, `.m4a`, ...) | toi |
+| `separated\` | la **voix isolée** : `separated\htdemucs\<nom>\vocals.wav` | `paroles.bat` |
+| `outputs\` | le **résultat** : `<nom>.txt` (texte) et `<nom>.srt` (sous-titres) | `paroles.bat` |
+
+### Comment ? Deux clics
+
+1. Copie ta chanson dans `D:\Projet IA\data\`
+2. **Double-clic sur `paroles.bat`** → il liste les audios de `data\` et demande
+   lequel transcrire (ou glisse directement le fichier **sur** `paroles.bat`)
+3. Il fait tout : séparation de la voix (demucs) → transcription (Whisper) →
+   affichage des premières lignes, résultat dans `outputs\`
+
+### En terminal (avec options)
+
+```powershell
+# la chanson entiere, modele small (bon compromis)
+.\paroles.ps1 -Audio "data\The Beatles - Hey Jude (128).aac" -Model small -Language en
+
+# plus rapide pour tester
+.\paroles.ps1 -Audio "data\ma_chanson.mp3" -Model tiny -Language en
+```
+
+Les guillemets autour du chemin sont **obligatoires** s'il y a des espaces.
+
+### Si tu le fais à la main (sans `paroles.bat`)
+
+```powershell
+# 1) isoler la voix (ici 6 min 35 pour 45 s d'audio : c'est lent sur CPU)
+python -m demucs --two-stems=vocals data/en_heyjude.m4a
+#    -> separated\htdemucs\en_heyjude\vocals.wav + no_vocals.wav
+
+# 2) transcrire la voix seule, avec un bon modèle
+python -m src.transcribe "separated\htdemucs\en_heyjude\vocals.wav" --model small --language en --no-condition
+
+# 3) renommer le résultat (sinon chaque chanson écrase outputs\vocals.txt)
+copy outputs\vocals.txt outputs\en_heyjude.txt
+copy outputs\vocals.srt outputs\en_heyjude.srt
+
+type outputs\en_heyjude.txt
+```
+
+Résultat obtenu sur Hey Jude (45 s, `small` + voix isolée) :
+
+```text
+It's now or never. Hey Jude, don't make it bad. Take a sad song and make it
+better. Remember to let her into your heart. Then you can start to make it better.
+```
+
+> ⚠️ `It's now or never` au début est une **hallucination** sur le silence /
+> l'instrumental : ce n'est pas dans la chanson. Whisper invente souvent une
+> phrase au tout début d'un extrait.
+
+### Ce que fait demucs, concrètement
+
+`demucs --two-stems=vocals` sépare la chanson en 2 pistes : `vocals.wav` (la voix)
+et `no_vocals.wav` (les instruments). Whisper transcrit **uniquement la voix** :
+beaucoup moins d'hallucinations sur l'intro instrumentale et les `na na na`.
+
+> ⚠️ Une chanson reste un exercice difficile : intro instrumentale, chœurs
+> superposés, final a cappella. Attends-toi à des passages vides ou approximatifs.
+
+## 🧪 Analyse automatique d'une chanson malagasy (`analyser_malagasy.bat`)
+
+**Tout en un double-clic** : extrait court → voix isolée → malagasy + français → comparaison.
+
+```powershell
+.\analyser_malagasy.bat                              # prend data\test.mp3, choix auto de l'extrait
+.\analyser_malagasy.bat data\test.mp3 120 45         # extrait de 45 s à partir de 2 min
+```
+
+Ce que fait le script :
+
+1. lit la durée du fichier et coupe un extrait de **45 s** (par défaut au tiers de la
+   chanson, pour éviter l'intro instrumentale) — c'est **5 min au lieu de 30 min**
+2. `demucs` isole la voix → `separated\htdemucs\_extrait\vocals.wav`
+3. Whisper transcrit la voix en **malagasy** → `outputs\_analyse_<nom>_mg.txt`
+4. Whisper transcrit **la même voix** en **français** (témoin) → `outputs\_analyse_<nom>_fr.txt`
+5. `comparer.py` compare les deux → `outputs\_comparaison.txt`
+
+### Comment conclure
+
+| Observation | Conclusion |
+|---|---|
+| français lisible **et** malagasy incohérent | c'est **la langue** qui manque à Whisper → modèle spécialisé (Sunbird) |
+| les **deux** sont illisibles | mauvais passage (instrumental, chœurs) → relancer avec `-Debut 120` |
+| malagasy cohérent | excellente nouvelle : Whisper s'en sort sur ce passage |
+
+## 🥊 Comparer deux transcriptions (`comparer.py`)
+
+Pour répondre à « Whisper entend-il vraiment du malagasy ou invente-t-il ? » :
+on transcrit **le même audio** en `mg` puis en `fr`, et on compare.
+
+```powershell
+# même voix isolée, deux langues
+python -m src.transcribe "separated\htdemucs\test1\vocals.wav" --model small --language mg --no-condition
+copy outputs\vocals.txt outputs\test1_mg.txt
+python -m src.transcribe "separated\htdemucs\test1\vocals.wav" --model small --language fr --no-condition
+copy outputs\vocals.txt outputs\test1_fr.txt
+
+python comparer.py outputs\test1_mg.txt outputs\test1_fr.txt --noms "MALAGASY (mg)" "FRANCAIS (fr)"
+```
+
+Sortie :
+
+```text
+INDICATEUR                MALAGASY (mg)           FRANCAIS (fr)
+------------------------------------------------------------------------------
+mots                      59                      24
+mots uniques              42                      24
+diversite (%)             71.2                    100.0
+boucle detectee           non                     non
+------------------------------------------------------------------------------
+```
+
+- **diversité basse (< 35 %)** + boucle détectée = hallucination
+- le français propre sur le **même** audio prouve que le pipeline est bon :
+  c'est alors la **langue** qui manque à Whisper
+
+Ajoute `--cote-a-cote` pour afficher les deux textes en colonnes.
+
 ## 🚑 Scripts Windows (double-clic, aucun `cd` à faire)
 
 > 📂 **Peu importe le nom du dossier** : la « racine du projet » est simplement le
@@ -272,6 +403,9 @@ Whisper **liste** bien le malagasy (`"mg": "malagasy"` dans
 | **`creer_audio_test.bat`** | fabrique `data\test.mp3` avec la voix de Windows (pas besoin de micro) |
 | **`transcrire.bat`** | transcrit un audio de `data\` (glisse-dépose le fichier dessus) |
 | **`tester_langues.bat`** | transcrit tous les audios de `data\` et compare les langues détectées |
+| **`paroles.bat`** | paroles d'une chanson : sépare la voix (demucs) puis transcrit |
+| **`comparer.py`** | compare deux transcriptions (malagasy vs français) avec statistiques |
+| **`analyser_malagasy.bat`** | **tout en un** : extrait + voix isolée + malagasy + français + comparaison |
 | **`diagnostic.bat`** | génère `diagnostic.txt` avec toutes les infos de dépannage |
 
 Ils se replacent **tout seuls** à la racine du projet : le dossier depuis lequel
@@ -298,6 +432,7 @@ terminal est au mauvais endroit).
 │   └── test_transcribe.py    # erreurs de la ligne de commande (sans Whisper)
 ├── data/               # audios de test locaux (ignorés par Git)
 ├── outputs/            # .srt / .txt générés (ignorés par Git)
+├── separated/          # voix isolée par demucs (ignoré par Git)
 ├── demarrer.bat        # Windows : double-clic = install + tests
 ├── verifier.bat        # Windows : double-clic = verification rapide
 ├── creer_audio_test.bat # Windows : fabrique data/test.mp3 (voix Windows)

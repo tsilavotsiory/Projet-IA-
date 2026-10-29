@@ -15,3 +15,6 @@ outputs/*
 
 # Rapport du script diagnostic.bat (local, pas a versionner)
 diagnostic.txt
+
+# Voix isolees par demucs (paroles.bat)
+separated/
