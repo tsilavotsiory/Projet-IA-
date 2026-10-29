@@ -128,8 +128,15 @@ if (-not $sansDemucs) {
 $source = $Audio
 if (-not $sansDemucs) {
     Write-Host ""
-    Write-Host "Etape 1/2 - Separation de la voix (demucs, quelques minutes sur CPU)..." -ForegroundColor Cyan
+    Write-Host "Etape 1/2 - Separation de la voix (demucs)..." -ForegroundColor Cyan
+    Write-Host "  ATTENTION : ne touche pas au terminal pendant cette etape." -ForegroundColor Yellow
+    Write-Host "  - 20 a 40 s : chargement de PyTorch (aucun affichage, c'est normal)" -ForegroundColor Yellow
+    Write-Host "  - puis environ 1 a 3 min de calcul par minute d'audio" -ForegroundColor Yellow
+    Write-Host "  Un Ctrl+C accidentel affiche 'KeyboardInterrupt' et annule tout." -ForegroundColor Yellow
+    $chrono = Get-Date
     & $py @demucsArgs --two-stems=vocals -o separated $Audio
+    $duree = [int]((Get-Date) - $chrono).TotalSeconds
+    Write-Host "  (duree : $duree s)" -ForegroundColor Cyan
     if ($LASTEXITCODE -ne 0) {
         Write-Host "demucs a echoue : on transcrit le fichier original." -ForegroundColor Yellow
     } else {

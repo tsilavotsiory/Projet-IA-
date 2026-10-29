@@ -110,6 +110,7 @@ La Personne 2 pourra alors brancher FastAPI sur la fonction
 | `SyntaxError` dans un `python -c "..."` | les `*` viennent de la mise en forme du chat (`_` et `*` deviennent de l'italique) : recopie la commande sans `*` |
 | Installation très longue | Normal : PyTorch fait plusieurs centaines de Mo |
 | `ERROR: Operation cancelled by user` | Tu as appuyé sur `Ctrl+C` pendant `pip install` : rien n'est cassé, relance la même commande (le cache pip évite de re-télécharger) |
+| `KeyboardInterrupt` pendant `demucs` ou `whisper` | `Ctrl+C` (ou une touche pressée dans le terminal) : rien n'est cassé, relance. Le chargement de PyTorch prend 20 à 40 s **sans rien afficher** : c'est normal, ne touche pas au clavier |
 | Transcription lente sur CPU | Commencer par `--model tiny`, audio court |
 | Texte de mauvaise qualité | Passer à `--model small`, préciser `--language fr` |
 
