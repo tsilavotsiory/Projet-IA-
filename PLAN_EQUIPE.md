@@ -203,6 +203,7 @@ Semaine 3   P6 rapport Evidently · captures d'écran · README final · répét
 
 ## 8. ✅ Checklist finale avant d'envoyer au prof
 
+- [ ] 🔒 **Repo accessible au prof** : il est actuellement **privé** → le passer public (Settings → Danger Zone → Change visibility) ou inviter le prof comme collaborateur
 - [ ] `docs/pipeline.png` à jour + **captures réelles** : CI verte, `docker build`, Space en ligne, `/docs`, rapport Evidently
 - [ ] Repo complet : `src/` (IA) **+ `api/` (endpoint)** + README clair (installer, lancer, tester)
 - [ ] Badge CI vert
