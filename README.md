@@ -12,8 +12,13 @@ avec le modèle open-source **Whisper d'OpenAI**.
 | 2 | Code | API FastAPI qui appelle `src/transcribe.py` (upload d'un audio) | ⬜ TODO — Personne 2 |
 | 3 | CI/CD | GitHub Actions : lancer les tests à chaque push | ⬜ TODO — Personne 3 |
 | 4 | Build | `Dockerfile` (+ `docker-compose.yml` si besoin) | ⬜ TODO — Personne 4 |
-| 5 | Deploy | Mise en ligne pour les utilisateurs | ⬜ TODO — Personne 5 |
+| 5 | Deploy | Mise en ligne sur **Hugging Face Spaces** (lien demandé par le prof) | ⬜ TODO — Personne 5 |
 | 6 | Monitor | Evidently / logs : durée des audios, langue, erreurs, data drift | ⬜ TODO — Personne 6 |
+
+> 📋 **Plan détaillé de l'équipe : [PLAN_EQUIPE.md](PLAN_EQUIPE.md)** — fiches de tâches
+> P2 → P6 (fichiers à créer, étapes, critères « terminé quand »), ordre de travail,
+> règles Git à 6 et checklist des **3 livrables à envoyer au prof**.
+> Schéma de l'architecture complète : [`docs/pipeline.png`](docs/pipeline.png).
 
 > Remarque : Whisper est déjà entraîné par OpenAI. L'étape 1 consiste donc à
 > charger le modèle pré-entraîné et à prouver la transcription de bout en bout,
