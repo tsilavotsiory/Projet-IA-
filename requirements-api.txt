@@ -1,0 +1,11 @@
+# Personne 2 - dependances de l'API FastAPI uniquement.
+# A installer EN PLUS de requirements.txt (qui installe Whisper)
+# pour une vraie transcription en local :
+#   pip install -r requirements.txt
+#   pip install -r requirements-api.txt
+#   uvicorn api.main:app --reload
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+# httpx sert uniquement aux tests (TestClient de FastAPI)
+httpx>=0.27
