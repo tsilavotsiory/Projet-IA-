@@ -1,4 +1,10 @@
-# Projet IA — Transcripteur audio en texte (Whisper)
+# Audio2SRT-Whisper — Transcripteur audio → sous-titres `.srt` (Whisper)
+
+> 🏷️ **Nom du projet : Audio2SRT-Whisper** — Pipeline MLOps de transcription
+> audio multilingue (malagasy · français · anglais) en texte et sous-titres `.srt`.
+> 📦 État des livrables à rendre au prof + captures à envoyer :
+> [`docs/LIVRAISON_PROF.md`](docs/LIVRAISON_PROF.md) — pas à pas exact (VS Code, Git, GitHub, captures) :
+> [`docs/GUIDE_CAPTURES_PAS_A_PAS.md`](docs/GUIDE_CAPTURES_PAS_A_PAS.md).
 
 Outil qui prend un fichier audio (`.mp3`, `.wav`, `.m4a`, …) et génère
 automatiquement le **fichier sous-titre `.srt`** correspondant,
