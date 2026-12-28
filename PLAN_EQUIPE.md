@@ -33,8 +33,10 @@
 - **29 tests unitaires passent** (`python -m unittest discover -s tests -v`) ✔
 - Scripts Windows double-clic, guide VS Code, README ✔
 
+**Fait (P3) :** `.github/workflows/tests.yml` (CI GitHub Actions, branche `p3-ci`) ✔
+
 **À faire (P2 → P6) :** il n'existe encore **aucun** de ces dossiers/fichiers :
-`api/`, `.github/workflows/`, `Dockerfile`, Space Hugging Face, `monitoring/`.
+`api/`, `Dockerfile`, Space Hugging Face, `monitoring/`.
 
 **À garder comme preuve pour le dossier :** une transcription réelle
 (audio de parole de 30 s → `outputs/test.srt`) + une capture d'écran du résultat.
@@ -47,7 +49,7 @@
 |---|---|---|---|---|
 | **P1 (toi)** | 1. Entraînement / Modèle | Cœur Whisper + chef de repo (relit et merge les PR) + dossier final | `src/` ✔, `docs/` ✔ | ✅ fait (hors captures finales) |
 | **P2** | 2. Code | **API FastAPI** : upload audio → transcription | `api/main.py`, `tests/test_api.py` | ⬜ **urgent : bloque P4 et P5** |
-| **P3** | 3. CI/CD | **GitHub Actions** : tests automatiques à chaque push | `.github/workflows/tests.yml` | ⬜ peut commencer tout de suite |
+| **P3** | 3. CI/CD | **GitHub Actions** : tests automatiques à chaque push | `.github/workflows/tests.yml` | ✅ fait (branche `p3-ci`) |
 | **P4** | 4. Build | **Dockerfile** : image qui contient tout (Python, ffmpeg, Whisper, API) | `Dockerfile`, `.dockerignore` | ⬜ attend P2 |
 | **P5** | 5. Deploy | **Hugging Face Spaces** : le lien public à rendre | Space HF + `docs/deploy.md` | ⬜ attend P4 (compte HF à créer dès maintenant) |
 | **P6** | 6. Monitor | **Evidently + logs** : durée, langue, erreurs, data drift | `monitoring/` | ⬜ schéma de logs à définir avec P2 dès maintenant |
@@ -95,7 +97,7 @@
 4. (Fin de projet, avec P5) workflow de déploiement : à chaque merge sur `main`, pousser vers le Space HF (secret `HF_TOKEN` dans les settings du repo).
 
 **Terminé quand :**
-- [ ] le badge est vert sur le README
+- [x] le badge est vert sur le README
 - [ ] un test volontairement cassé fait échouer la CI (preuve à capturer pour le dossier !)
 - [ ] (bonus) le déploiement HF se fait automatiquement depuis GitHub
 
@@ -206,7 +208,7 @@ Semaine 3   P6 rapport Evidently · captures d'écran · README final · répét
 - [ ] 🔒 **Repo accessible au prof** : il est actuellement **privé** → le passer public (Settings → Danger Zone → Change visibility) ou inviter le prof comme collaborateur
 - [ ] `docs/pipeline.png` à jour + **captures réelles** : CI verte, `docker build`, Space en ligne, `/docs`, rapport Evidently
 - [ ] Repo complet : `src/` (IA) **+ `api/` (endpoint)** + README clair (installer, lancer, tester)
-- [ ] Badge CI vert
+- [x] Badge CI vert (`.github/workflows/tests.yml`, branche `p3-ci`)
 - [ ] Lien HF Spaces testé depuis un autre appareil
 - [ ] `monitoring/rapport.html` (exemple) dans le repo
 - [ ] Les 6 noms + rôles dans le README (qui a fait quoi)
