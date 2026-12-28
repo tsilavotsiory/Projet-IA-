@@ -47,7 +47,9 @@ Deux façons de faire, au choix :
 
 ## Étape 3 — Le README du Space (important)
 
-Le `README.md` du Space doit **commencer** par cet en-tête YAML spécial Hugging Face, sinon le Space ne démarrera pas en mode Docker :
+Le `README.md` du Space doit **commencer** par cet en-tête YAML spécial Hugging Face, sinon le Space ne démarrera pas en mode Docker.
+
+✅ **Prêt à copier :** le fichier [`huggingface_README.md`](huggingface_README.md) de ce dossier contient déjà exactement ce qu’il faut (en-tête YAML + présentation). Copiez tout son contenu dans le `README.md` du Space. Pour référence, il ressemble à ceci :
 
 ```markdown
 ---
