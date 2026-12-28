@@ -10,6 +10,7 @@ Lancer en local (depuis la racine du projet) :
 Puis ouvrir http://localhost:8000/docs (page de test automatique).
 
 Endpoints :
+    GET  /            -> page web simple (envoyer un audio depuis le navigateur)
     GET  /health      -> {"status": "ok"}
     POST /transcribe  -> fichier audio + options (model, language)
                          repond {"language": ..., "text": ..., "srt": ...}
@@ -25,6 +26,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
 
 from src.languages import normalize_language, suggestions
 from src.subtitles import segments_to_srt
@@ -34,6 +36,125 @@ from src.transcribe import ENGLISH_ONLY_MODELS, SUPPORTED_EXTENSIONS, WHISPER_MO
 MAX_FILE_SIZE = 25 * 1024 * 1024
 
 app = FastAPI(title="Projet IA - Transcripteur audio", version="1.0.0")
+
+# Page web simple servie a la racine "/" : choisir un fichier audio,
+# cliquer sur Transcrire, puis lire/telecharger le resultat.
+# Tout est dans cette seule page (HTML + CSS + JS, sans dependance externe)
+# pour que le lien Hugging Face Spaces soit utilisable par n'importe qui.
+PAGE_ACCUEIL = '''<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projet IA - Audio vers sous-titres</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1c2733; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .intro { color: #52606d; margin-top: 0; }
+  form { background: #fff; border: 1px solid #d9e2ec; border-radius: 12px; padding: 20px; display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-weight: 600; }
+  label small { font-weight: 400; color: #627d98; }
+  input, select, button { font: inherit; padding: 10px; border-radius: 8px; }
+  input, select { border: 1px solid #bcccdc; background: #fff; width: 100%; box-sizing: border-box; }
+  button { border: 0; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+  button:disabled { background: #93b4f5; cursor: wait; }
+  #telecharger { background: #15803d; margin-top: 10px; }
+  #resultat { margin-top: 24px; }
+  pre { background: #fff; border: 1px solid #d9e2ec; border-radius: 12px; padding: 16px; white-space: pre-wrap; word-break: break-word; }
+  #statut { min-height: 1.2em; font-weight: 600; }
+  .erreur { color: #b91c1c; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎙️ Projet IA — Audio vers sous-titres</h1>
+  <p class="intro">Envoie un fichier audio ou une vidéo, le modèle Whisper le transcrit et génère les sous-titres (.srt).</p>
+
+  <form id="formulaire">
+    <label>Fichier audio
+      <input type="file" name="file" required
+             accept=".mp3,.wav,.m4a,.m4b,.aac,.ogg,.oga,.opus,.flac,.wma,.aiff,.amr,.3gp,.mp4,.webm,.mkv,.mov">
+      <small>Formats acceptés : mp3, wav, m4a, ogg, flac, mp4… (25 Mo maximum)</small>
+    </label>
+
+    <label>Modèle Whisper
+      <select name="model">
+        <option value="tiny">tiny — rapide, pour tester</option>
+        <option value="base" selected>base — équilibré (conseillé)</option>
+        <option value="small">small — plus précis, plus lent</option>
+        <option value="medium">medium — encore plus précis</option>
+        <option value="turbo">turbo — précis et rapide</option>
+      </select>
+    </label>
+
+    <label>Langue (optionnel)
+      <input type="text" name="language" placeholder="Ex : fr, mg, malagasy… Vide = détection automatique">
+    </label>
+
+    <button id="bouton" type="submit">Transcrire</button>
+    <p id="statut"></p>
+  </form>
+
+  <section id="resultat" hidden>
+    <h2>Résultat <span id="langue"></span></h2>
+    <h3>Texte transcrit</h3>
+    <pre id="texte"></pre>
+    <h3>Sous-titres (.srt)</h3>
+    <pre id="srt"></pre>
+    <button id="telecharger" type="button" hidden>Télécharger le fichier .srt</button>
+  </section>
+</main>
+
+<script>
+  const formulaire = document.getElementById("formulaire");
+  const bouton = document.getElementById("bouton");
+  const statut = document.getElementById("statut");
+  const resultat = document.getElementById("resultat");
+  let dernierSrt = "";
+
+  formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    bouton.disabled = true;
+    statut.textContent = "Transcription en cours… patiente, cela peut prendre un moment.";
+    statut.className = "";
+    resultat.hidden = true;
+
+    try {
+      const reponse = await fetch("/transcribe", { method: "POST", body: new FormData(formulaire) });
+      const corps = await reponse.json();
+      if (!reponse.ok) {
+        throw new Error(corps.detail || ("Erreur " + reponse.status));
+      }
+      document.getElementById("langue").textContent = corps.language ? "(" + corps.language + ")" : "";
+      document.getElementById("texte").textContent = corps.text || "(texte vide)";
+      document.getElementById("srt").textContent = corps.srt || "(aucun sous-titre)";
+      document.getElementById("telecharger").hidden = !corps.srt;
+      dernierSrt = corps.srt || "";
+      resultat.hidden = false;
+      statut.textContent = "Terminé ✅";
+    } catch (erreur) {
+      statut.textContent = "Erreur : " + erreur.message;
+      statut.className = "erreur";
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+
+  document.getElementById("telecharger").addEventListener("click", () => {
+    if (!dernierSrt) return;
+    const url = URL.createObjectURL(new Blob([dernierSrt], { type: "text/plain;charset=utf-8" }));
+    const lien = document.createElement("a");
+    lien.href = url;
+    lien.download = "transcription.srt";
+    lien.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
+'''
 
 # Cache du modele Whisper : on le charge une fois, pas a chaque requete.
 # _cache = {"name": "base", "model": <modele charge>}
@@ -71,6 +192,12 @@ def get_model(model_name: str = "base"):
 def health():
     """Verification que l'API tourne (utile pour la CI et le monitoring)."""
     return {"status": "ok"}
+
+
+@app.get("/", response_class=HTMLResponse)
+def accueil():
+    """Page web simple pour utiliser le projet sans coder (a la racine "/")."""
+    return PAGE_ACCUEIL
 
 
 @app.post("/transcribe")

@@ -60,6 +60,15 @@ class TestApi(unittest.TestCase):
             data=options,
         )
 
+    def test_interface_accueil(self):
+        reponse = self.client.get("/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIn("text/html", reponse.headers["content-type"])
+        self.assertIn("Projet IA", reponse.text)
+        self.assertIn('name="file"', reponse.text)
+        self.assertIn('name="model"', reponse.text)
+        self.assertIn("/transcribe", reponse.text)
+
     def test_health(self):
         reponse = self.client.get("/health")
         self.assertEqual(reponse.status_code, 200)
