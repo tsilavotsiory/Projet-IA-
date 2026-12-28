@@ -68,6 +68,10 @@ class TestApi(unittest.TestCase):
         self.assertIn('name="file"', reponse.text)
         self.assertIn('name="model"', reponse.text)
         self.assertIn("/transcribe", reponse.text)
+        # Interface interactive : depot par glisser-deposer + telechargement .srt
+        self.assertIn("zoneDepot", reponse.text)
+        self.assertIn("Lancer la transcription", reponse.text)
+        self.assertIn("Télécharger le .srt", reponse.text)
 
     def test_health(self):
         reponse = self.client.get("/health")
