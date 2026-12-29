@@ -23,6 +23,7 @@ et mis en cache (voir get_model) : pas de rechargement a chaque requete.
 """
 
 import tempfile
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -30,6 +31,7 @@ from fastapi.responses import HTMLResponse
 
 from src.languages import normalize_language, suggestions
 from src.subtitles import segments_to_srt
+from monitoring.log_event import enregistrer_evenement, evenement_erreur, evenement_reussi
 from src.transcribe import ENGLISH_ONLY_MODELS, SUPPORTED_EXTENSIONS, WHISPER_MODELS
 
 # Taille maximale d'un fichier audio envoye (25 Mo)
@@ -555,6 +557,15 @@ async def transcribe_file(
     language: str | None = Form(None, description="Langue : fr, en, mg... Vide = detection auto"),
 ):
     """Transcrit un fichier audio envoye et renvoie le texte + les sous-titres."""
+    debut = time.perf_counter()
+
+    def _journaliser(evenement):
+        # Le journal de monitoring ne doit jamais casser la reponse a l'utilisateur.
+        try:
+            enregistrer_evenement(evenement)
+        except Exception:
+            pass
+
     # 1. Verifier le modele demande
     if model not in WHISPER_MODELS:
         raise HTTPException(
@@ -611,24 +622,46 @@ async def transcribe_file(
         audio_path = Path(tmp_dir) / f"audio{extension}"
         audio_path.write_bytes(content)
 
-        whisper_model = get_model(model)
         try:
+            whisper_model = get_model(model)
             result = whisper_model.transcribe(
                 str(audio_path),
                 language=language_code,
                 fp16=False,  # evite un probleme/avertissement sur CPU
             )
         except HTTPException:
+            _journaliser(
+                evenement_erreur(language_code, model, time.perf_counter() - debut)
+            )
             raise
         except Exception as error:
+            _journaliser(
+                evenement_erreur(language_code, model, time.perf_counter() - debut)
+            )
             raise HTTPException(
                 status_code=500,
                 detail=f"Echec de la transcription : {error}",
             ) from error
 
     language_detected = result.get("language") or language_code
+    texte = (result.get("text") or "").strip()
+    duree_audio = 0.0
+    for segment in result.get("segments", []):
+        try:
+            duree_audio = max(duree_audio, float(segment.get("end", 0) or 0))
+        except (TypeError, ValueError):
+            continue
+    _journaliser(
+        evenement_reussi(
+            duree_audio_s=duree_audio,
+            langue_detectee=language_detected,
+            modele=model,
+            texte=texte,
+            latence_s=time.perf_counter() - debut,
+        )
+    )
     return {
         "language": language_detected,
-        "text": (result.get("text") or "").strip(),
+        "text": texte,
         "srt": segments_to_srt(result.get("segments", [])),
     }

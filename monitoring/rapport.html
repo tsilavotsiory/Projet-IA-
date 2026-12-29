@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de monitoring — Projet IA</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 32px auto; max-width: 820px; padding: 0 16px; color: #16213a; background: #f4f6fa; }
+  h1 { color: #312e81; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #dbe2ef; padding: 9px 12px; text-align: left; }
+  th { background: #eef2ff; width: 42%; }
+  .verdict { background: #fff; border: 1.5px solid #c4b5fd; border-radius: 12px; padding: 16px 20px; font-weight: 700; }
+  .note { color: #5b6b82; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<h1>📊 Rapport de monitoring — Projet IA</h1>
+<p class="verdict">✅ Pas de dérive évidente entre la référence et la période actuelle.</p>
+
+    <h2>Période de référence</h2>
+    <table>
+      <tr><th>Requêtes</th><td>24</td></tr>
+      <tr><th>Taux d’erreur</th><td>4.2 %</td></tr>
+      <tr><th>Latence moyenne</th><td>10.291 s</td></tr>
+      <tr><th>Latence maximale</th><td>20.69 s</td></tr>
+      <tr><th>Mots par transcription (moyenne)</th><td>72.5</td></tr>
+      <tr><th>Répétitions détectées</th><td>23</td></tr>
+      <tr><th>Langues</th><td>fr : 13<br>en : 6<br>mg : 5</td></tr>
+      <tr><th>Modèles</th><td>base : 11<br>small : 7<br>tiny : 6</td></tr>
+    </table>
+
+    <h2>Période actuelle</h2>
+    <table>
+      <tr><th>Requêtes</th><td>24</td></tr>
+      <tr><th>Taux d’erreur</th><td>12.5 %</td></tr>
+      <tr><th>Latence moyenne</th><td>14.779 s</td></tr>
+      <tr><th>Latence maximale</th><td>32.197 s</td></tr>
+      <tr><th>Mots par transcription (moyenne)</th><td>61.5</td></tr>
+      <tr><th>Répétitions détectées</th><td>21</td></tr>
+      <tr><th>Langues</th><td>mg : 10<br>fr : 9<br>en : 5</td></tr>
+      <tr><th>Modèles</th><td>base : 14<br>small : 6<br>tiny : 4</td></tr>
+    </table>
+<p class="note">Rapport statistique de secours (Evidently indisponible).
+Pour le rapport Evidently complet (data drift), installer les dépendances :
+<code>pip install -r requirements-monitoring.txt</code> puis relancer ce script.</p>
+</body>
+</html>
