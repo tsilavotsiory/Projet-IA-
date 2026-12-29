@@ -1,0 +1,2 @@
+# Journal genere en production locale : ne pas versionner les logs reels.
+logs.jsonl
