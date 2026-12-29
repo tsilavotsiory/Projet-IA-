@@ -1,0 +1,8 @@
+# P4 (optionnel) - lancer le projet avec Docker Compose, en une commande :
+#   docker compose up --build
+# Puis ouvrir http://localhost:7860/docs
+services:
+  projet-ia:
+    build: .
+    ports:
+      - "7860:7860"
