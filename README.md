@@ -8,6 +8,8 @@
 
 [![Tests](https://github.com/tsilavotsiory/Projet-IA-/actions/workflows/tests.yml/badge.svg)](https://github.com/tsilavotsiory/Projet-IA-/actions/workflows/tests.yml)
 
+> 🚀 **Démo en ligne (Hugging Face Spaces)** : https://tsilavotsiory-projet-ia-audio-srt.static.hf.space — transcription Whisper exécutée dans le navigateur (Space statique gratuit, aucun serveur requis).
+
 Outil qui prend un fichier audio (`.mp3`, `.wav`, `.m4a`, …) et génère
 automatiquement le **fichier sous-titre `.srt`** correspondant,
 avec le modèle open-source **Whisper d'OpenAI**.
