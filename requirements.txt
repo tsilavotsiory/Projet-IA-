@@ -1,4 +1,8 @@
-# Personne 1 - coeur Whisper uniquement.
+# Audio2SRT-Whisper : coeur Whisper (Personne 1) + API FastAPI (Personne 2).
 # PyTorch sera installe automatiquement comme dependance d'openai-whisper.
 # ATTENTION : ffmpeg doit etre installe sur la machine (ce n'est pas un paquet pip).
 openai-whisper>=20231117
+# Etape 2 du pipeline : endpoint API (POST /transcribe, GET /health)
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9

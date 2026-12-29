@@ -22,7 +22,7 @@ en texte et sous-titres `.srt` avec OpenAI Whisper**
 | # | Étape du schéma | État | Preuve dans le repo (ou absence) |
 |---|---|---|---|
 | 1 | **Entraînement / Modèle** | ✅ **FAIT** | `src/transcribe.py` (Whisper pré-entraîné OpenAI : audio → segments → `.srt` + `.txt`), `src/subtitles.py`, `src/languages.py` (100 langues dont `mg`), détection de langue, anti-boucles, scripts `paroles.bat` (Demucs) + `comparer.py` (mg vs fr). **29 tests OK.** |
-| 2 | **Code — FastAPI + `Model.pkl`** | ⬜ **PAS FAIT** | Aucun dossier `api/`, aucun `fastapi`/`uvicorn` dans `requirements.txt`. Pas d’endpoint `POST /transcribe`. `model.pkl`/`scikit-learn` : **non applicable** (Whisper est déjà entraîné, chargé par `whisper.load_model()`) — à expliquer au prof. |
+| 2 | **Code — FastAPI + `Model.pkl`** | ✅ **FAIT (PR nº10)** | `api/main.py` : `GET /health`, `POST /transcribe` (upload → `{language, text, srt, segments}`), modèle chargé une seule fois (cache), validation extension/langue/taille 25 Mo. Dépendances dans `requirements.txt` (`fastapi`, `uvicorn`, `python-multipart`), 6 tests dans `tests/test_api.py` (Whisper mocké, **35 tests au total**). `model.pkl`/`scikit-learn` : **non applicable** (Whisper est déjà entraîné, chargé par `whisper.load_model()`) — à expliquer au prof. Lancer : `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
 | 3 | **CI/CD GitHub** | 🟡 **Codée, non mergée** | `.github/workflows/tests.yml` existe sur la branche **`p3-ci`** (PR **nº9 ouverte**, 1 commit d’avance sur `main`) → à merger via GitHub pour que le prof voie le badge vert sur `main`. Voir `GUIDE_CAPTURES_PAS_A_PAS.md` Étape 6. |
 | 4 | **Build Docker** | ⬜ **PAS FAIT** | Aucun `Dockerfile`, aucun `.dockerignore`. |
 | 5 | **Deploy (HF Spaces)** | ⬜ **PAS FAIT** | Aucun Space, **aucun lien à rendre**. |
@@ -39,7 +39,7 @@ honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme te
 | # | Demandé par le prof | État | Ce que vous avez |
 |---|---|---|---|
 | 1 | **Capture pipeline : l’architecture complète** | 🟡 **Schéma prêt, captures réelles à faire** | ✅ `docs/pipeline.png` existe (généré par `docs/generer_pipeline.py`). ⬜ Les captures réelles des étapes 2→6 sont impossibles tant qu’elles ne sont pas codées. |
-| 2 | **Repository : code de l’IA + l’endpoint API** | 🟡 **IA oui, API non** | ✅ Code IA : `src/` + `tests/` + README. ⬜ Endpoint API : **n’existe pas**. ⚠️ Repo **privé** (`tsilavotsiory/Projet-IA-`) : le prof ne peut pas l’ouvrir → le passer **public** ou l’inviter comme collaborateur avant envoi. |
+| 2 | **Repository : code de l’IA + l’endpoint API** | 🟡 **Code prêt, à merger** | ✅ Code IA : `src/` ; ✅ endpoint API : `api/main.py` (PR nº10, à merger dans `main`). ⚠️ Repo **privé** (`tsilavotsiory/Projet-IA-`) : le prof ne peut pas l’ouvrir → le passer **public** ou l’inviter comme collaborateur avant envoi. |
 | 3 | **Lien Spaces Hugging Face : déploiement final** | ⬜ **Absent** | Aucune URL `https://huggingface.co/spaces/...` à envoyer pour l’instant. |
 
 ---
@@ -64,7 +64,7 @@ honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme te
 
 | Capture impossible | Pourquoi | Sera possible quand… |
 |---|---|---|
-| Swagger `/docs` de l’API | Pas de FastAPI | P2 aura créé `api/main.py` (`POST /transcribe`, `GET /health`) |
+| Swagger `/docs` de l’API | API codée (PR nº10), pas encore lancée chez toi | Après merge : `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
 | CI verte GitHub Actions | Pas de `.github/workflows/` | P3 aura créé le workflow (badge vert dans le README) |
 | `docker build` réussi | Pas de `Dockerfile` | P4 aura livré le Dockerfile (port 7860) |
 | Space HF en ligne + lien | Aucun déploiement | P5 aura poussé le Space Docker sur huggingface.co |
