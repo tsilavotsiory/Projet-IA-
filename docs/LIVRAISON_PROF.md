@@ -22,15 +22,14 @@ en texte et sous-titres `.srt` avec OpenAI Whisper**
 | # | Étape du schéma | État | Preuve dans le repo (ou absence) |
 |---|---|---|---|
 | 1 | **Entraînement / Modèle** | ✅ **FAIT** | `src/transcribe.py` (Whisper pré-entraîné OpenAI : audio → segments → `.srt` + `.txt`), `src/subtitles.py`, `src/languages.py` (100 langues dont `mg`), détection de langue, anti-boucles, scripts `paroles.bat` (Demucs) + `comparer.py` (mg vs fr). **29 tests OK.** |
-| 2 | **Code — FastAPI + `Model.pkl`** | ✅ **FAIT (PR nº10)** | `api/main.py` : `GET /health`, `POST /transcribe` (upload → `{language, text, srt, segments}`), modèle chargé une seule fois (cache), validation extension/langue/taille 25 Mo. Dépendances dans `requirements.txt` (`fastapi`, `uvicorn`, `python-multipart`), 6 tests dans `tests/test_api.py` (Whisper mocké, **35 tests au total**). `model.pkl`/`scikit-learn` : **non applicable** (Whisper est déjà entraîné, chargé par `whisper.load_model()`) — à expliquer au prof. Lancer : `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
+| 2 | **Code — FastAPI + `Model.pkl`** | ✅ **FAIT (PR nº11, coéquipier P2)** | `api/main.py` : `GET /health`, `POST /transcribe`, page web d'accueil, interface navigateur. Dépendances séparées dans `requirements-api.txt`. La chaîne empilée PR nº11→12→13→14 donne **45 tests OK** (vérifié le 29/12/2026 sur la tête `p6-monitoring`). `model.pkl`/`scikit-learn` : **non applicable** (Whisper déjà entraîné). Lancer (après merge) : `pip install -r requirements.txt -r requirements-api.txt` puis `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
 | 3 | **CI/CD GitHub** | 🟡 **Codée, non mergée** | `.github/workflows/tests.yml` existe sur la branche **`p3-ci`** (PR **nº9 ouverte**, 1 commit d’avance sur `main`) → à merger via GitHub pour que le prof voie le badge vert sur `main`. Voir `GUIDE_CAPTURES_PAS_A_PAS.md` Étape 6. |
-| 4 | **Build Docker** | ⬜ **PAS FAIT** | Aucun `Dockerfile`, aucun `.dockerignore`. |
-| 5 | **Deploy (HF Spaces)** | ⬜ **PAS FAIT** | Aucun Space, **aucun lien à rendre**. |
-| 6 | **Monitor — Evidently** | ⬜ **PAS FAIT** | Aucun dossier `monitoring/`. *(Seul brique utile déjà là : `quality_warning()` / `detect_repetition()` dans `src/transcribe.py` détectent les hallucinations — ce n’est pas Evidently.)* |
+| 4 | **Build Docker** | 🟡 **Codé (PR nº12)** | `Dockerfile` (torch CPU + ffmpeg, modèle `base` pré-téléchargé, port 7860), `.dockerignore`, `docker-compose.yml`. PR empilée sur `p2-api` : à merger **après** la PR nº11. Reste à prouver : `docker build` chez P4/P5. |
+| 5 | **Deploy (HF Spaces)** | 🟡 **Docs prêtes (PR nº13), Space à créer** | `docs/deploy.md` + `docs/huggingface_README.md` (procédure pas à pas). ⚠️ **Aucun Space créé, aucun lien à rendre** tant que P5 n'a pas créé le Space Docker et testé l'URL publique. |
+| 6 | **Monitor — Evidently** | 🟡 **Codé (PR nº14)** | `monitoring/` : journal JSONL des requêtes API + `rapport.py` (Evidently, dérive) + `rapport.html` d'exemple. PR empilée sur `p5-deploy` : à merger après les PR nº11→13. Réutilise la détection de répétition de P1. |
 | — | DVC / MLflow (photo du prof) | ⬜ Optionnel | Non installés. Dans **votre** schéma (`docs/pipeline.png`) ils sont en pointillés « optionnels » : pas bloquant sauf si le prof les exige. |
 
-**Verdict : 1 étape finie sur 6.** Le schéma adapté existe déjà, mais il montre
-honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme terminé.
+**Verdict : étape 1 finie + mergée ; étapes 2 à 6 codées en PR ouvertes (nº9, 11, 12, 13, 14).** Il reste à les merger dans cet ordre, puis à lancer/preuver chaque capture, et à **créer réellement le Space HF** (livrable nº3).
 
 ---
 
@@ -39,7 +38,7 @@ honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme te
 | # | Demandé par le prof | État | Ce que vous avez |
 |---|---|---|---|
 | 1 | **Capture pipeline : l’architecture complète** | 🟡 **Schéma prêt, captures réelles à faire** | ✅ `docs/pipeline.png` existe (généré par `docs/generer_pipeline.py`). ⬜ Les captures réelles des étapes 2→6 sont impossibles tant qu’elles ne sont pas codées. |
-| 2 | **Repository : code de l’IA + l’endpoint API** | 🟡 **Code prêt, à merger** | ✅ Code IA : `src/` ; ✅ endpoint API : `api/main.py` (PR nº10, à merger dans `main`). ⚠️ Repo **privé** (`tsilavotsiory/Projet-IA-`) : le prof ne peut pas l’ouvrir → le passer **public** ou l’inviter comme collaborateur avant envoi. |
+| 2 | **Repository : code de l’IA + l’endpoint API** | 🟡 **Code prêt, à merger** | ✅ Code IA : `src/` ; ✅ endpoint API : `api/main.py` (PR nº11 du coéquipier P2, à merger dans `main` ; la version doublon préparée dans la PR nº10 a été retirée pour ne garder qu'une seule API). ⚠️ Repo **privé** (`tsilavotsiory/Projet-IA-`) : le prof ne peut pas l’ouvrir → le passer **public** ou l’inviter comme collaborateur avant envoi. |
 | 3 | **Lien Spaces Hugging Face : déploiement final** | ⬜ **Absent** | Aucune URL `https://huggingface.co/spaces/...` à envoyer pour l’instant. |
 
 ---
@@ -64,11 +63,11 @@ honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme te
 
 | Capture impossible | Pourquoi | Sera possible quand… |
 |---|---|---|
-| Swagger `/docs` de l’API | API codée (PR nº10), pas encore lancée chez toi | Après merge : `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
-| CI verte GitHub Actions | Pas de `.github/workflows/` | P3 aura créé le workflow (badge vert dans le README) |
-| `docker build` réussi | Pas de `Dockerfile` | P4 aura livré le Dockerfile (port 7860) |
-| Space HF en ligne + lien | Aucun déploiement | P5 aura poussé le Space Docker sur huggingface.co |
-| Rapport Evidently (data drift) | Pas de `monitoring/` | P6 aura créé `monitoring/rapport.py` → `rapport.html` |
+| Swagger `/docs` de l’API | API codée (PR nº11), pas encore lancée chez toi | Après merge de la PR nº11 : `uvicorn api.main:app --reload --port 8000` → http://localhost:8000/docs |
+| CI verte GitHub Actions | PR nº9 ouverte, non mergée | Merger la PR nº9 → onglet Actions vert + badge dans le README |
+| `docker build` réussi | `Dockerfile` codé (PR nº12), pas encore mergé/testé | Merger les PR nº11→12, installer Docker Desktop, `docker build -t audio2srt-whisper .` |
+| Space HF en ligne + lien | Procédure écrite (PR nº13), Space non créé | Merger les PR nº11→13 puis suivre `docs/deploy.md` : créer le Space Docker, tester l'URL |
+| Rapport Evidently (data drift) | Codé (PR nº14), non mergé | Merger la chaîne nº11→14, ouvrir `monitoring/rapport.html`, régénérer après de vraies requêtes API |
 
 **N’envoyez pas une ancienne capture du schéma du cours en les présentant comme les vôtres.**
 
@@ -76,11 +75,12 @@ honnêtement les étapes 2→6 en « À FAIRE » : ne le présentez pas comme te
 
 ## 5️⃣ Pour être complet avant l’envoi final (ordre minimal)
 
-1. **P2 — API FastAPI** `api/main.py` : `GET /health` + `POST /transcribe` (upload → `{language, text, srt}`), modèle chargé une seule fois. → débloque tout le reste.
-2. **P3 — CI** `.github/workflows/tests.yml` : tests à chaque push + badge dans le README.
-3. **P4 — Docker** `Dockerfile` + `.dockerignore` (Python + ffmpeg + Whisper + API, port **7860**).
-4. **P5 — HF Spaces** : créer le Space (SDK Docker), y pousser le code, tester depuis un téléphone → **coller l’URL dans le README**.
-5. **P6 — Monitoring** *(si le temps le permet)* : logs des requêtes + rapport Evidently.
+0. **Merger les PR dans l'ordre** : nº9 (CI) → nº11 (API P2) → nº12 (Docker P4, empilée sur `p2-api`) → nº13 (docs déploiement P5) → nº14 (monitoring P6) → nº10 (cette doc, docs uniquement). Ne pas merger la vieille PR nº6 (ancienne CI en doublon).
+1. **P2 — API FastAPI** : codée (PR nº11). Après merge : `pip install -r requirements.txt -r requirements-api.txt` + `uvicorn api.main:app --reload --port 8000` → capture `/docs`.
+2. **P3 — CI** : codée (PR nº9). Après merge : capture Actions verte + badge.
+3. **P4 — Docker** : codé (PR nº12). `docker build -t audio2srt-whisper .` → capture.
+4. **P5 — HF Spaces** : procédure codée (PR nº13) ; reste à **créer le Space**, tester depuis un téléphone → **coller l’URL dans le README** = livrable nº3.
+5. **P6 — Monitoring** : codé (PR nº14) ; ouvrir/régénérer `monitoring/rapport.html` → capture.
 6. Rendre le repo GitHub **public**, régénérer `docs/pipeline.png` avec les statuts à jour, refaire les captures du §4.
 
 Détail des tâches : [`PLAN_EQUIPE.md`](../PLAN_EQUIPE.md).
