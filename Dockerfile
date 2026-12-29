@@ -10,8 +10,7 @@
 
 FROM python:3.11-slim
 
-ENV PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+ENV PYTHONUNBUFFERED=1
 
 # ffmpeg est obligatoire : Whisper s'en sert pour lire les fichiers audio/video.
 RUN apt-get update \
@@ -27,13 +26,15 @@ COPY requirements.txt requirements-api.txt ./
 # PyTorch en version CPU (beaucoup plus leger que la version CUDA,
 # inutile ici : pas de carte graphique sur le serveur de demo),
 # puis le reste : Whisper (requirements.txt) + FastAPI/Uvicorn (requirements-api.txt).
-RUN pip install "torch>=2.0" --index-url https://download.pytorch.org/whl/cpu \
-    && pip install -r requirements.txt -r requirements-api.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --timeout 120 --retries 10 "torch>=2.0" --index-url https://download.pytorch.org/whl/cpu
 
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --timeout 120 --retries 10 -r requirements.txt -r requirements-api.txt
 # Le code : le coeur Whisper (P1) + l'API (P2)
 COPY src/ ./src/
 COPY api/ ./api/
-
+COPY monitoring/ ./monitoring/
 # Pre-telecharger le modele "base" pendant le build (~140 Mo) :
 # le premier appel a l'API n'aura rien a telecharger.
 RUN python -c "import whisper; whisper.load_model('base')"
