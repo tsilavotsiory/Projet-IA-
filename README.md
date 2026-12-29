@@ -1,5 +1,7 @@
 # Projet IA — Transcripteur audio en texte (Whisper)
 
+[![Tests](https://github.com/tsilavotsiory/Projet-IA-/actions/workflows/tests.yml/badge.svg)](https://github.com/tsilavotsiory/Projet-IA-/actions/workflows/tests.yml)
+
 Outil qui prend un fichier audio (`.mp3`, `.wav`, `.m4a`, …) et génère
 automatiquement le **fichier sous-titre `.srt`** correspondant,
 avec le modèle open-source **Whisper d'OpenAI**.
@@ -10,7 +12,7 @@ avec le modèle open-source **Whisper d'OpenAI**.
 |---|---|---|---|
 | **1** | **Modèle / « Entraînement »** | **Cœur Whisper : audio → `.srt`, test en local** | ✅ **Démarré ici (Personne 1)** |
 | 2 | Code | API FastAPI qui appelle `src/transcribe.py` (upload d'un audio) | ⬜ TODO — Personne 2 |
-| 3 | CI/CD | GitHub Actions : lancer les tests à chaque push | ⬜ TODO — Personne 3 |
+| 3 | CI/CD | GitHub Actions : lancer les tests à chaque push | ✅ **Fait (Personne 3)** — branche `p3-ci` |
 | 4 | Build | `Dockerfile` (+ `docker-compose.yml` si besoin) | ⬜ TODO — Personne 4 |
 | 5 | Deploy | Mise en ligne sur **Hugging Face Spaces** (lien demandé par le prof) | ⬜ TODO — Personne 5 |
 | 6 | Monitor | Evidently / logs : durée des audios, langue, erreurs, data drift | ⬜ TODO — Personne 6 |

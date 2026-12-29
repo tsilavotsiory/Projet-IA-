@@ -1,0 +1,26 @@
+name: Tests
+
+# P3 - CI/CD : a chaque push et chaque Pull Request,
+# GitHub lance les tests tout seul. Badge vert = tout passe.
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Pas besoin d'installer requirements.txt ici :
+      # les tests n'importent pas Whisper (import paresseux dans
+      # src/transcribe.py), donc pas de PyTorch a telecharger.
+      # La CI reste rapide (quelques secondes).
+      - name: Lancer les tests
+        run: python -m unittest discover -s tests -v
